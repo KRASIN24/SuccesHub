@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="
+            http://www.liquibase.org/xml/ns/dbchangelog
+            http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd"
+        logicalFilePath="db/changelog/2026-11-24-02-welcome-gift-rewards.xml">
+
+    <changeSet id="2026-11-24-02-welcome-gift-rewards" author="cursor">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM successhub.reward_definition WHERE key = 'TITLE_NEWBIE'
+            </sqlCheck>
+        </preConditions>
+        <insert tableName="reward_definition" schemaName="successhub">
+            <column name="id" value="c2000000-0000-0000-0000-000000000015"/>
+            <column name="key" value="TITLE_NEWBIE"/>
+            <column name="label" value="Newbie"/>
+            <column name="type" value="TITLE"/>
+            <column name="rarity" value="COMMON"/>
+            <column name="icon" value="emoji_people"/>
+        </insert>
+        <insert tableName="reward_definition" schemaName="successhub">
+            <column name="id" value="c2000000-0000-0000-0000-000000000024"/>
+            <column name="key" value="FRAME_STARTER_CIRCUIT"/>
+            <column name="label" value="Starter Circuit"/>
+            <column name="type" value="FRAME"/>
+            <column name="rarity" value="COMMON"/>
+            <column name="icon" value="blur_circular"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>

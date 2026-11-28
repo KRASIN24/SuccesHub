@@ -5,6 +5,8 @@ import com.successhub.appdomain.dto.gamification.BossDamageDto;
 import com.successhub.appdomain.entity.Goal;
 import com.successhub.appdomain.entity.Task;
 import com.successhub.appdomain.repository.GoalRepository;
+import com.successhub.appdomain.enums.LootBoxSource;
+import com.successhub.appdomain.service.LootBoxService;
 import com.successhub.appdomain.service.UserProfileService;
 import com.successhub.appdomain.config.GamificationProperties;
 import jakarta.persistence.EntityNotFoundException;
@@ -25,6 +27,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -34,6 +38,7 @@ class BossDamageServiceImplTest {
     @Mock GoalRepository goalRepository;
     @Mock ApplicationEventPublisher eventPublisher;
     @Mock UserProfileService profileService;
+    @Mock LootBoxService lootBoxService;
 
     private GamificationProperties properties;
     private BossDamageServiceImpl service;
@@ -46,7 +51,8 @@ class BossDamageServiceImplTest {
     void setUp() {
         properties = new GamificationProperties();
         properties.setBossDamageFactor(2);
-        service = new BossDamageServiceImpl(goalRepository, properties, eventPublisher, profileService);
+        service = new BossDamageServiceImpl(
+                goalRepository, properties, eventPublisher, profileService, lootBoxService);
 
         goalId = UUID.randomUUID();
         goal = new Goal();
@@ -123,7 +129,10 @@ class BossDamageServiceImplTest {
     void strike_completesGoalWhenPendingDepletesHp() {
         goal.setCurrentProgress(95);
         goal.setPendingDamage(10);
+        UUID grantedBoxId = UUID.randomUUID();
         when(goalRepository.findByIdAndUserId(goalId, "user-1")).thenReturn(Optional.of(goal));
+        when(lootBoxService.grantLootBox("user-1", LootBoxSource.CAMPAIGN_DEFEATED))
+                .thenReturn(grantedBoxId);
 
         BossDamageDto dto = service.strike("user-1", goalId);
 
@@ -135,10 +144,41 @@ class BossDamageServiceImplTest {
         assertEquals(0, dto.healthRemaining());
         assertEquals(0.0, goal.getPendingDamage());
         verify(profileService).addXp("user-1", 200);
+        verify(lootBoxService).grantLootBox(eq("user-1"), eq(LootBoxSource.CAMPAIGN_DEFEATED));
 
         ArgumentCaptor<Goal> captor = ArgumentCaptor.forClass(Goal.class);
         verify(goalRepository).save(captor.capture());
         assertEquals(GoalStatus.COMPLETED, captor.getValue().getStatus());
+    }
+
+    @Test
+    void strike_doesNotGrantLootWhenGoalSurvives() {
+        goal.setPendingDamage(25);
+        when(goalRepository.findByIdAndUserId(goalId, "user-1")).thenReturn(Optional.of(goal));
+
+        BossDamageDto dto = service.strike("user-1", goalId);
+
+        assertFalse(dto.goalCompleted());
+        verify(lootBoxService, never()).grantLootBox(eq("user-1"), eq(LootBoxSource.CAMPAIGN_DEFEATED));
+        verify(lootBoxService, never()).grantWelcomeGift(eq("user-1"));
+    }
+
+    @Test
+    void strike_tourDummy_grantsWelcomeGiftNotCampaignChest() {
+        goal.setName("Tour Training Dummy");
+        goal.setXpReward(0);
+        goal.setCurrentProgress(95);
+        goal.setPendingDamage(10);
+        when(goalRepository.findByIdAndUserId(goalId, "user-1")).thenReturn(Optional.of(goal));
+        when(lootBoxService.grantWelcomeGift("user-1")).thenReturn(UUID.randomUUID());
+
+        BossDamageDto dto = service.strike("user-1", goalId);
+
+        assertTrue(dto.goalCompleted());
+        assertEquals(0, dto.goalXpReward());
+        verify(lootBoxService).grantWelcomeGift(eq("user-1"));
+        verify(lootBoxService, never()).grantLootBox(eq("user-1"), eq(LootBoxSource.CAMPAIGN_DEFEATED));
+        verify(profileService, never()).addXp(eq("user-1"), eq(0));
     }
 
     @Test
