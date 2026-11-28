@@ -47,6 +47,20 @@ public class UserProfile {
     @Column(name = "email_notifications", nullable = false)
     private boolean emailNotifications = true;
 
+    /**
+     * When false, the SPA auto-starts the first-login product tour once.
+     * Existing accounts are backfilled to true via Liquibase.
+     */
+    @Column(name = "tutorial_completed", nullable = false)
+    private boolean tutorialCompleted = false;
+
+    /**
+     * When true, the one-time product-tour Welcome Gift has already been granted.
+     * Settings tutorial replay must not mint another gift.
+     */
+    @Column(name = "welcome_gift_claimed", nullable = false)
+    private boolean welcomeGiftClaimed = false;
+
     @Column(name = "level", nullable = false)
     private int level = 1;
 

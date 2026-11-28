@@ -25,64 +25,66 @@
     <app-page-header titleKey="home.title" subtitleKey="home.subtitle" />
 
     @if (profileService.profile(); as prof) {
-      <section class="hero">
-        <div
-          class="hex-level"
-          [class.hex-level--framed]="!!cosmetics.equippedFrame()"
-          [attr.aria-label]="'Current level ' + prof.level"
-        >
-          <div class="hex-level__stage" [attr.data-frame]="cosmetics.equippedFrame()?.key ?? null">
-            <app-frame-ornaments
-              [frameKey]="cosmetics.equippedFrame()?.key ?? null"
-              size="lg"
-            />
-            <div class="hex-outer" [attr.data-frame]="cosmetics.equippedFrame()?.key ?? null">
-              <div class="hex-inner">
-                <span class="hex-level-value">{{ prof.level }}</span>
-                <span class="hex-level-label">{{ 'home.currentLevel' | translate }}</span>
+      <section class="hero" data-tour="tour-welcome">
+        <div class="hero-progress" data-tour="tour-dashboard-progress">
+          <div
+            class="hex-level"
+            [class.hex-level--framed]="!!cosmetics.equippedFrame()"
+            [attr.aria-label]="'Current level ' + prof.level"
+          >
+            <div class="hex-level__stage" [attr.data-frame]="cosmetics.equippedFrame()?.key ?? null">
+              <app-frame-ornaments
+                [frameKey]="cosmetics.equippedFrame()?.key ?? null"
+                size="lg"
+              />
+              <div class="hex-outer" [attr.data-frame]="cosmetics.equippedFrame()?.key ?? null">
+                <div class="hex-inner">
+                  <span class="hex-level-value">{{ prof.level }}</span>
+                  <span class="hex-level-label">{{ 'home.currentLevel' | translate }}</span>
+                </div>
               </div>
             </div>
+            @if (cosmetics.equippedFrame(); as frame) {
+              <p class="hero-frame-label">{{ frame | rewardLabel }}</p>
+            }
           </div>
-          @if (cosmetics.equippedFrame(); as frame) {
-            <p class="hero-frame-label">{{ frame | rewardLabel }}</p>
+
+          @if (cosmetics.equippedTitle(); as title) {
+            <p class="hero-title">{{ title | rewardLabel }}</p>
           }
-        </div>
 
-        @if (cosmetics.equippedTitle(); as title) {
-          <p class="hero-title">{{ title | rewardLabel }}</p>
-        }
-
-        <div class="xp-block">
-          <div class="xp-head">
-            <span class="xp-title">{{ 'home.xpProgression' | translate }}</span>
-            <span class="xp-count">
-              {{ prof.currentXp | number }} <span class="muted">/ {{ prof.nextLevelXp | number }}</span>
-            </span>
-          </div>
-          <div class="xp-track">
-            <div class="xp-fill" [style.width.%]="xpPercent"></div>
-          </div>
-          @if (daily(); as day) {
-            <div class="xp-foot">
-              <span class="xp-streak">
-                <span class="material-icons ritual-icon" aria-hidden="true">local_fire_department</span>
-                {{ day.currentStreak }}
-              </span>
-              <span class="xp-count xp-count--daily">
-                {{ day.xpEarnedToday | number }}
-                <span class="muted">/ {{ day.xpEarnedToday + day.dailyXpRemaining | number }} {{ 'home.dailyXp' | translate }}</span>
+          <div class="xp-block">
+            <div class="xp-head">
+              <span class="xp-title">{{ 'home.xpProgression' | translate }}</span>
+              <span class="xp-count">
+                {{ prof.currentXp | number }} <span class="muted">/ {{ prof.nextLevelXp | number }}</span>
               </span>
             </div>
-            @if (day.streakShields > 0) {
-              <p class="ritual-meta">{{ i18n.t('home.streakShields', { count: day.streakShields }) }}</p>
+            <div class="xp-track">
+              <div class="xp-fill" [style.width.%]="xpPercent"></div>
+            </div>
+            @if (daily(); as day) {
+              <div class="xp-foot">
+                <span class="xp-streak">
+                  <span class="material-icons ritual-icon" aria-hidden="true">local_fire_department</span>
+                  {{ day.currentStreak }}
+                </span>
+                <span class="xp-count xp-count--daily">
+                  {{ day.xpEarnedToday | number }}
+                  <span class="muted">/ {{ day.xpEarnedToday + day.dailyXpRemaining | number }} {{ 'home.dailyXp' | translate }}</span>
+                </span>
+              </div>
+              @if (day.streakShields > 0) {
+                <p class="ritual-meta">{{ i18n.t('home.streakShields', { count: day.streakShields }) }}</p>
+              }
             }
-          }
+          </div>
         </div>
       </section>
     }
 
     @if (daily()?.pendingCelebrations) {
-      <section class="celebrate-banner">
+      <section class="celebrate-banner" data-tour="tour-dashboard-seal-day">
         <div>
           <div class="celebrate-banner__row">
             <p class="celebrate-title">{{ 'home.qualifyingDay' | translate }}</p>
@@ -97,7 +99,7 @@
         />
       </section>
     } @else if (daily()?.daySealed) {
-      <section class="celebrate-banner celebrate-banner--sealed">
+      <section class="celebrate-banner celebrate-banner--sealed" data-tour="tour-dashboard-seal-day">
         <div>
           <div class="celebrate-banner__row">
             <p class="celebrate-title">{{ 'home.daySealed' | translate }}</p>
@@ -115,7 +117,7 @@
 
     <div class="grid">
       <div class="col-main">
-        <section class="panel-block">
+        <section class="panel-block" data-tour="tour-dashboard-missions">
           <div class="block-head">
             <h2 class="block-title">{{ 'home.todaysMissions' | translate }}</h2>
             <span class="xp-pill subtle-pill">{{ i18n.t('home.scheduled', { count: tasksRemaining }) }}</span>
@@ -250,7 +252,7 @@
 
       <aside class="col-aside">
         @if (forecast(); as fc) {
-          <div class="widget surface-card">
+          <div class="widget surface-card" data-tour="tour-dashboard-streak">
             <div class="widget-head">
               <span class="eyebrow">{{ 'home.streakOutlook' | translate }}</span>
               <span class="material-icons widget-icon">local_fire_department</span>
@@ -273,7 +275,10 @@
           </div>
         }
 
-        <div class="widget surface-card">
+        <div
+          class="widget surface-card"
+          [attr.data-tour]="forecast() ? null : 'tour-dashboard-streak'"
+        >
           <div class="widget-head">
             <span class="eyebrow">{{ 'nav.cache' | translate }}</span>
             <span class="material-icons widget-icon">inventory_2</span>

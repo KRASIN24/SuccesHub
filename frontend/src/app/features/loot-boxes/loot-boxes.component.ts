@@ -5,6 +5,7 @@ import { GamificationService } from '../../core/services/gamification.service';
 import { LootAudioService } from '../../core/services/loot-audio.service';
 import { LootPendingService } from '../../core/services/loot-pending.service';
 import { DevToolsService } from '../../core/services/dev-tools.service';
+import { ProductTourService } from '../../shared/components/product-tour/product-tour.service';
 import { BoxType, LootBox, RewardItem } from '../../core/models/gamification.model';
 import { LoadingSkeletonComponent } from '../../shared/components/loading-skeleton/loading-skeleton.component';
 import { ErrorStateComponent } from '../../shared/components/error-state/error-state.component';
@@ -130,6 +131,7 @@ export class LootBoxesComponent implements OnInit {
   private readonly gamification = inject(GamificationService);
   private readonly lootAudio = inject(LootAudioService);
   private readonly lootPending = inject(LootPendingService);
+  private readonly productTour = inject(ProductTourService);
   private readonly devTools = inject(DevToolsService);
   protected readonly i18n = inject(TranslateService);
 
@@ -312,7 +314,9 @@ export class LootBoxesComponent implements OnInit {
         this.boxTypes.set(types);
         this.lootPending.pendingBoxes.set(pending);
         this.recentHistory.set(this.mapHistoryFromApi(history, types));
+        this.selectTourPendingTier(types, pending);
         this.loading.set(false);
+        this.scrollPageToTop();
       },
       error: () => {
         this.error.set('Could not reach the vault. Try again.');
@@ -461,6 +465,7 @@ export class LootBoxesComponent implements OnInit {
     this.gamification.openLootBox(pending.id).subscribe({
       next: (opened) => {
         this.lootPending.removeOpened(pending.id);
+        this.productTour.notifyVaultOpened(pending.id);
         this.beginOpening(box, opened);
       },
       error: () => {
@@ -468,6 +473,29 @@ export class LootBoxesComponent implements OnInit {
         this.busy.set(false);
       },
     });
+  }
+
+  /** Pulsing OPEN CTA while the tour waits for a real open. */
+  tourPulseOpen(): boolean {
+    return this.productTour.pulseVaultOpen();
+  }
+
+  /** Prefer the tour-seeded pending tier so OPEN is enabled. */
+  private selectTourPendingTier(
+    types: BoxType[],
+    pending: LootBox[]
+  ): void {
+    const preferred =
+      this.productTour.tourBoxType() ||
+      pending.find((b) => b.id === this.productTour.tourBoxId())?.boxType ||
+      pending[0]?.boxType;
+    if (!preferred) {
+      return;
+    }
+    const idx = types.findIndex((t) => t.id === preferred);
+    if (idx >= 0) {
+      this.selectedIndex.set(idx);
+    }
   }
 
   collect(): void {

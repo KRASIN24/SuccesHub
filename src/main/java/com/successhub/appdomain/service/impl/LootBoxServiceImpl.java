@@ -22,6 +22,7 @@ import com.successhub.appdomain.repository.UserInventoryRepository;
 import com.successhub.appdomain.event.GameNotificationEvent;
 import com.successhub.appdomain.enums.NotificationType;
 import com.successhub.appdomain.repository.UserLootBoxRepository;
+import com.successhub.appdomain.repository.UserProfileRepository;
 import com.successhub.appdomain.service.LootBoxService;
 import com.successhub.appdomain.service.gamification.GamificationTimeUtil;
 import com.successhub.appdomain.config.GamificationProperties;
@@ -49,10 +50,15 @@ public class LootBoxServiceImpl implements LootBoxService {
     /** Each box opens as exactly 3 independent rolls in V1 (no guaranteed slot, no pity timer). */
     private static final int SLOTS_PER_BOX = 3;
 
+    /** SURGE_TOKEN is the V1 flat-XP boost card (key XP_BOOST was removed in catalog reseed). */
+    private static final List<String> WELCOME_GIFT_KEYS = List.of(
+            "TITLE_NEWBIE", "FRAME_BRONZE_CIRCUIT", "SURGE_TOKEN");
+
     private final UserLootBoxRepository lootBoxRepository;
     private final LootBoxContentRepository contentRepository;
     private final RewardDefinitionRepository rewardDefinitionRepository;
     private final UserInventoryRepository inventoryRepository;
+    private final UserProfileRepository profileRepository;
     private final TaskRepository taskRepository;
     private final StreakDayOverrideRepository overrideRepository;
     private final GamificationProperties properties;
@@ -62,7 +68,24 @@ public class LootBoxServiceImpl implements LootBoxService {
     @Override
     @Transactional
     public UUID grantLootBox(String userId, LootBoxSource source) {
+        if (source == LootBoxSource.WELCOME_GIFT) {
+            return grantWelcomeGift(userId);
+        }
         return createBox(userId, source, defaultBoxType(source)).getId();
+    }
+
+    @Override
+    @Transactional
+    public UUID grantWelcomeGift(String userId) {
+        UserProfile profile = profileRepository.findByKeycloakId(userId)
+                .orElseThrow(() -> new EntityNotFoundException("Profile not found"));
+        if (profile.isWelcomeGiftClaimed()) {
+            return null;
+        }
+        UserLootBox box = createBox(userId, LootBoxSource.WELCOME_GIFT, LootBoxType.IRON_CHEST);
+        profile.setWelcomeGiftClaimed(true);
+        profileRepository.save(profile);
+        return box.getId();
     }
 
     @Override
@@ -93,16 +116,29 @@ public class LootBoxServiceImpl implements LootBoxService {
                     .toList());
         }
 
-        Map<RewardRarity, List<RewardDefinition>> poolByRarity = poolsByRarity();
         List<RewardItemDto> rolled = new ArrayList<>();
-        for (int slot = 0; slot < SLOTS_PER_BOX; slot++) {
-            RewardDefinition reward = roll(box.getBoxType(), poolByRarity);
-            LootBoxContent content = new LootBoxContent();
-            content.setLootBox(box);
-            content.setRewardDefinition(reward);
-            contentRepository.save(content);
-            addToInventory(userId, reward);
-            rolled.add(toRewardItem(reward));
+        if (box.getSource() == LootBoxSource.WELCOME_GIFT) {
+            for (String key : WELCOME_GIFT_KEYS) {
+                RewardDefinition reward = rewardDefinitionRepository.findByKey(key)
+                        .orElseThrow(() -> new IllegalStateException("Missing welcome gift reward: " + key));
+                LootBoxContent content = new LootBoxContent();
+                content.setLootBox(box);
+                content.setRewardDefinition(reward);
+                contentRepository.save(content);
+                addWelcomeRewardToInventory(userId, reward);
+                rolled.add(toRewardItem(reward));
+            }
+        } else {
+            Map<RewardRarity, List<RewardDefinition>> poolByRarity = poolsByRarity();
+            for (int slot = 0; slot < SLOTS_PER_BOX; slot++) {
+                RewardDefinition reward = roll(box.getBoxType(), poolByRarity);
+                LootBoxContent content = new LootBoxContent();
+                content.setLootBox(box);
+                content.setRewardDefinition(reward);
+                contentRepository.save(content);
+                addToInventory(userId, reward);
+                rolled.add(toRewardItem(reward));
+            }
         }
 
         box.setStatus(LootBoxOpenStatus.OPENED);
@@ -236,6 +272,8 @@ public class LootBoxServiceImpl implements LootBoxService {
             case ACHIEVEMENT -> "an achievement unlock";
             case WEEKLY_RESET -> "your weekly ritual";
             case MANUAL -> "a grant";
+            case CAMPAIGN_DEFEATED -> "defeating a campaign";
+            case WELCOME_GIFT -> "your welcome gift";
             default -> "your progress";
         };
         eventPublisher.publishEvent(new GameNotificationEvent(
@@ -249,10 +287,21 @@ public class LootBoxServiceImpl implements LootBoxService {
 
     private LootBoxType defaultBoxType(LootBoxSource source) {
         return switch (source) {
-            case STREAK_MILESTONE, ACHIEVEMENT -> LootBoxType.IRON_CHEST;
+            case STREAK_MILESTONE, ACHIEVEMENT, CAMPAIGN_DEFEATED, WELCOME_GIFT -> LootBoxType.IRON_CHEST;
             case WEEKLY_RESET -> LootBoxType.SOVEREIGN_VAULT;
             case MANUAL -> LootBoxType.ARCANE_ORB;
         };
+    }
+
+    /** Cosmetics are unique; XP boost stacks once from the gift open. */
+    private void addWelcomeRewardToInventory(String userId, RewardDefinition reward) {
+        RewardType type = reward.getType();
+        if (type == RewardType.TITLE || type == RewardType.FRAME) {
+            if (inventoryRepository.findByUserIdAndRewardDefinitionId(userId, reward.getId()).isPresent()) {
+                return;
+            }
+        }
+        addToInventory(userId, reward);
     }
 
     private Map<RewardRarity, List<RewardDefinition>> poolsByRarity() {

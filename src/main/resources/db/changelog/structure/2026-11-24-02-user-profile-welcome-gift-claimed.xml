@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="
+            http://www.liquibase.org/xml/ns/dbchangelog
+            http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd"
+        logicalFilePath="db/changelog/2026-11-24-02-user-profile-welcome-gift-claimed.xml">
+
+    <changeSet id="2026-11-24-02-user-profile-welcome-gift-claimed" author="cursor">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <columnExists tableName="user_profile" schemaName="successhub" columnName="welcome_gift_claimed"/>
+            </not>
+        </preConditions>
+        <addColumn tableName="user_profile" schemaName="successhub">
+            <column name="welcome_gift_claimed" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>

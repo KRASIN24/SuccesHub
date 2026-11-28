@@ -10,7 +10,7 @@
   <div class="page">
     <app-page-header titleKey="profilePage.title" subtitleKey="profilePage.subtitle" />
     <main class="main">
-      <section class="profile-hero">
+      <section class="profile-hero" data-tour="tour-profile-hero">
         <div class="profile-hero__card">
           <div
             class="profile-hero__hex"
@@ -82,11 +82,12 @@
       </section>
 
       <app-streak-panel
+        data-tour="tour-profile-streak"
         [cards]="utilityStacks()"
         (changed)="onStreakChanged()"
       ></app-streak-panel>
 
-      <section class="inventory">
+      <section class="inventory" data-tour="tour-profile-inventory">
         <div class="inventory__heading">
           <h2 class="inventory__title">{{ 'profile.collection' | translate }}</h2>
           <p class="inventory__sub">{{ 'profile.collectionSub' | translate }}</p>

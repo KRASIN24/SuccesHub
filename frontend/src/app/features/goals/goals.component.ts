@@ -15,6 +15,7 @@ import { LoadingSkeletonComponent } from '../../shared/components/loading-skelet
 import { ErrorStateComponent } from '../../shared/components/error-state/error-state.component';
 import { GlitchButtonComponent } from '../../shared/components/glitch-button/glitch-button.component';
 import { GlitchCheckboxComponent } from '../../shared/components/glitch-checkbox/glitch-checkbox.component';
+import { ProductTourService } from '../../shared/components/product-tour/product-tour.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { TranslateService } from '../../core/i18n/translate.service';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
@@ -42,6 +43,7 @@ export class GoalsComponent implements OnInit {
   private readonly profileService = inject(ProfileService);
   private readonly gamificationService = inject(GamificationService);
   private readonly celebrations = inject(GamificationCelebrationService);
+  private readonly productTour = inject(ProductTourService);
   private readonly devTools = inject(DevToolsService);
   private readonly router = inject(Router);
 
@@ -79,6 +81,15 @@ export class GoalsComponent implements OnInit {
       if (tick > 0 && !this.loading()) {
         this.softRefreshGoals();
       }
+    });
+    effect(() => {
+      const seedTick = this.productTour.campaignsSeedTick();
+      const tourActive = this.productTour.active();
+      untracked(() => {
+        if (tourActive && seedTick > 0) {
+          this.softRefreshGoals();
+        }
+      });
     });
     effect(() => {
       const rev = this.devTools.dataRevision();
@@ -145,6 +156,11 @@ export class GoalsComponent implements OnInit {
   progress(goal: Goal): number {
     if (goal.targetValue === 0) return 0;
     return Math.round((goal.currentProgress / goal.targetValue) * 100);
+  }
+
+  isTourDummy(goal: Goal): boolean {
+    const id = this.productTour.dummyCampaignId();
+    return !!id && goal.id === id;
   }
 
   healthRemaining(goal: Goal): number {

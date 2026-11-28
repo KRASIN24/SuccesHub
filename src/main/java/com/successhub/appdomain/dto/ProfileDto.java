@@ -1,7 +1,7 @@
 package com.successhub.appdomain.dto;
 
 /**
- * Dashboard profile snapshot including UI theme, locale, and notification preferences.
+ * Dashboard profile snapshot including UI theme, locale, notification, and tour preferences.
  */
 public record ProfileDto(
         String keycloakId,
@@ -14,5 +14,8 @@ public record ProfileDto(
         boolean darkTheme,
         String locale,
         boolean notifyInApp,
-        boolean emailNotifications
+        boolean emailNotifications,
+        boolean tutorialCompleted,
+        /** True after the one-time tour Welcome Gift has been granted. */
+        boolean welcomeGiftClaimed
 ) {}

@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, Injector, inject } from '@angular/core';
 import { ApiService } from './api.service';
 import { ProfileService } from './profile.service';
 import { Observable, tap } from 'rxjs';
@@ -9,6 +9,7 @@ import {
   TaskCreateRequest,
   TaskReorderRequest,
 } from '../models/task.model';
+import { ProductTourService } from '../../shared/components/product-tour/product-tour.service';
 
 @Injectable({
   providedIn: 'root',
@@ -16,6 +17,7 @@ import {
 export class TaskService {
   private readonly api = inject(ApiService);
   private readonly profileService = inject(ProfileService);
+  private readonly injector = inject(Injector);
 
   getTasks(status?: string): Observable<Task[]> {
     const params = status ? { status } : undefined;
@@ -96,7 +98,10 @@ export class TaskService {
 
   completeTask(id: string): Observable<TaskCompletion> {
     return this.api.patch<TaskCompletion>(`/tasks/${id}/complete`, {}).pipe(
-      tap((completion) => this.syncProfileFromCompletion(completion))
+      tap((completion) => {
+        this.syncProfileFromCompletion(completion);
+        this.injector.get(ProductTourService).notifyTaskCompleted(id);
+      })
     );
   }
 

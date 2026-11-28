@@ -7,6 +7,7 @@ import { GoalService } from '../../core/services/goal.service';
 import { TaskService } from '../../core/services/task.service';
 import { TranslateService } from '../../core/i18n/translate.service';
 import { Task } from '../../core/models/task.model';
+import { ProductTourService } from '../../shared/components/product-tour/product-tour.service';
 import { TasksComponent } from './tasks.component';
 
 describe('TasksComponent', () => {
@@ -27,6 +28,13 @@ describe('TasksComponent', () => {
         { provide: GoalService, useValue: {} },
         { provide: GamificationService, useValue: {} },
         { provide: GamificationCelebrationService, useValue: {} },
+        {
+          provide: ProductTourService,
+          useValue: {
+            pulseStarterCheckbox: () => false,
+            starterTaskId: () => null,
+          },
+        },
         { provide: TranslateService, useValue: { t: (key: string) => key } },
         { provide: ActivatedRoute, useValue: {} },
       ],

@@ -552,6 +552,21 @@ a {
   gap: 12px;
 }
 
+.tour-pulse-open .hero__cta {
+  animation: tour-open-pulse 1.3s ease-in-out infinite;
+  border-radius: 10px;
+}
+
+@keyframes tour-open-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(245, 190, 66, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(245, 190, 66, 0);
+  }
+}
+
 .hero__cta {
   position: relative;
   display: inline-flex;

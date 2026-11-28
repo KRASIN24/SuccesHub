@@ -13,7 +13,7 @@
     <app-error-state [message]="error() || ''" (retry)="loadTasksData()"></app-error-state>
   </div>
 } @else {
-  <div class="quest-log">
+  <div class="quest-log" data-tour="tour-tasks-board">
     <app-page-header titleKey="tasks.title" subtitleKey="tasks.subtitle" />
 
     <div class="board-mode-toggle" role="group" [attr.aria-label]="'tasks.boardMode' | translate">
@@ -188,13 +188,16 @@
                     (cdkDragEnded)="onTaskDragEnded()"
                     [class.is-done]="task.status === 'DONE'"
                     [class.is-focused]="focusTaskId() === task.id"
+                    [class.tour-pulse-row]="isTourStarter(task)"
                     [attr.id]="'task-' + task.id"
+                    [attr.data-tour]="isTourStarter(task) ? 'tour-starter-quest' : null"
                   >
                     <button type="button" class="drag-handle" cdkDragHandle [attr.aria-label]="'tasks.drag' | translate">
                       <span class="material-icons">drag_indicator</span>
                     </button>
                     <app-glitch-checkbox
                       class="task-check"
+                      [class.tour-pulse-check]="isTourStarter(task)"
                       [checked]="task.status === 'DONE'"
                       [ariaLabel]="task.title"
                       (checkedChange)="toggleTask(task, column)"
@@ -306,7 +309,12 @@
             </div>
           </section>
         } @else {
-          <button type="button" class="new-column-btn" (click)="showNewCategoryForm.set(true)">
+          <button
+            type="button"
+            class="new-column-btn"
+            data-tour="tour-add-category"
+            (click)="showNewCategoryForm.set(true)"
+          >
             <span class="material-icons new-column-btn__icon" aria-hidden="true">playlist_add</span>
             <span class="new-column-btn__label">{{ 'tasks.addCategory' | translate }}</span>
           </button>

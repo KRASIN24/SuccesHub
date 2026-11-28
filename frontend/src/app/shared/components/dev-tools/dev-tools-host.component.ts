@@ -15,8 +15,10 @@ import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
 import { DevToolId, DevToolsService } from '../../../core/services/dev-tools.service';
+import { GamificationCelebrationService } from '../../../core/services/gamification-celebration.service';
 import { GamificationService } from '../../../core/services/gamification.service';
 import { LootPendingService } from '../../../core/services/loot-pending.service';
+import { ProfileService } from '../../../core/services/profile.service';
 
 const DOCK_POS_KEY = 'successhub_dev_dock_fab';
 const DOCK_MARGIN_PX = 20;
@@ -51,6 +53,8 @@ const TOOL_META: Record<DevToolId, { label: string; icon: string; title: string 
 export class DevToolsHostComponent implements OnInit, OnDestroy {
   readonly tools = inject(DevToolsService);
   private readonly gamification = inject(GamificationService);
+  private readonly celebrations = inject(GamificationCelebrationService);
+  private readonly profileService = inject(ProfileService);
   private readonly lootPending = inject(LootPendingService);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
@@ -345,6 +349,13 @@ export class DevToolsHostComponent implements OnInit, OnDestroy {
       },
       true
     );
+  }
+
+  /** Local preview of rank-up overlay + fanfare (no server XP change). */
+  previewRankUp(): void {
+    const level = this.profileService.profile()?.level ?? (Number(this.tools.levelValue()) || 1);
+    this.celebrations.previewLevelUp(level);
+    this.tools.setFeedback(`Rank-up preview for level ${level}.`);
   }
 
   setLevel(): void {

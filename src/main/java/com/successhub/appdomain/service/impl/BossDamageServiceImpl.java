@@ -8,8 +8,10 @@ import com.successhub.appdomain.enums.NotificationType;
 import com.successhub.appdomain.entity.Task;
 import com.successhub.appdomain.repository.GoalRepository;
 import com.successhub.appdomain.service.BossDamageService;
+import com.successhub.appdomain.service.LootBoxService;
 import com.successhub.appdomain.service.UserProfileService;
 import com.successhub.appdomain.config.GamificationProperties;
+import com.successhub.appdomain.enums.LootBoxSource;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
@@ -30,6 +32,7 @@ public class BossDamageServiceImpl implements BossDamageService {
     private final GamificationProperties properties;
     private final ApplicationEventPublisher eventPublisher;
     private final UserProfileService profileService;
+    private final LootBoxService lootBoxService;
 
     @Override
     @Transactional
@@ -95,6 +98,12 @@ public class BossDamageServiceImpl implements BossDamageService {
                     goal.getName() + " has been slain.",
                     "/campaigns",
                     goal.getId()));
+            // Tour Training Dummy → one-time Welcome Gift; normal campaigns keep CAMPAIGN_DEFEATED chest.
+            if (isTourTrainingDummy(goal)) {
+                lootBoxService.grantWelcomeGift(userId);
+            } else {
+                lootBoxService.grantLootBox(userId, LootBoxSource.CAMPAIGN_DEFEATED);
+            }
         }
 
         return new BossDamageDto(
@@ -105,5 +114,9 @@ public class BossDamageServiceImpl implements BossDamageService {
                 completed,
                 xp
         );
+    }
+
+    private static boolean isTourTrainingDummy(Goal goal) {
+        return "Tour Training Dummy".equals(goal.getName());
     }
 }

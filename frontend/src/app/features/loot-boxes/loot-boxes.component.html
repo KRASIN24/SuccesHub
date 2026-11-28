@@ -1,16 +1,16 @@
 @if (loading()) {
-  <div class="page page--state">
+  <div class="page page--state" data-tour="tour-vault-page">
     <app-loading-skeleton height="480px"></app-loading-skeleton>
   </div>
 } @else if (error()) {
-  <div class="page page--state">
+  <div class="page page--state" data-tour="tour-vault-page">
     <app-error-state [message]="error() || ''" (retry)="load()"></app-error-state>
   </div>
 } @else if (selectedBox()) {
-  <div class="page">
+  <div class="page" data-tour="tour-vault-page">
     <app-page-header titleKey="loot.eyebrow" subtitleKey="loot.subtitle" />
     <main class="main">
-      <section class="hero">
+      <section class="hero" data-tour="tour-vault-hero">
         <div class="hero__orb">
           <div class="hero__aura"></div>
           <div class="hero__overlay-blur"></div>
@@ -75,7 +75,11 @@
           <p class="hero__subtitle">{{ boxBlurb(selectedBox()!) }}</p>
         </div>
 
-        <div class="hero__cta-wrap">
+        <div
+          class="hero__cta-wrap"
+          data-tour="tour-loot-open"
+          [class.tour-pulse-open]="tourPulseOpen()"
+        >
           <div class="hero__cta" [class.hero__cta--ready]="selectedPendingCount() > 0">
             <app-glitch-button
               [label]="primaryLabel()"

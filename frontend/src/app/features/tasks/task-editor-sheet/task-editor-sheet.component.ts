@@ -160,6 +160,20 @@ export class TaskEditorSheetComponent implements OnChanges {
       });
   }
 
+  /** Task face value without today's daily-cap clamp (cap applies on complete). */
+  uncappedPreviewXp(): number | null {
+    const preview = this.xpPreview();
+    if (!preview) {
+      return null;
+    }
+    return (
+      preview.baseXp +
+      preview.streakBonus +
+      preview.firstTaskBonus +
+      preview.challengeBonus
+    );
+  }
+
   onBackdrop(): void {
     this.closed.emit();
   }
@@ -195,10 +209,20 @@ export class TaskEditorSheetComponent implements OnChanges {
     };
 
     if (this.mode === 'create') {
+      const preview = this.xpPreview();
+      // Store uncapped potential XP — daily cap applies only at completion time.
+      const uncapped =
+        preview != null
+          ? preview.baseXp +
+            preview.streakBonus +
+            preview.firstTaskBonus +
+            preview.challengeBonus
+          : 0;
+      const xpToStore = uncapped > 0 ? uncapped : (preview?.estimatedTotalXp ?? 0);
       this.taskService
         .createTask({
           ...payloadBase,
-          xpReward: this.xpPreview()?.estimatedTotalXp ?? 0,
+          xpReward: xpToStore,
           parentTaskId: this.selectedParentId,
         })
         .subscribe({
@@ -229,7 +253,7 @@ export class TaskEditorSheetComponent implements OnChanges {
         starred: payloadBase.starred,
         status: this.task.status,
         sortOrder: this.task.sortOrder,
-        xpReward: this.xpPreview()?.estimatedTotalXp ?? this.task.xpReward,
+        xpReward: this.uncappedPreviewXp() ?? this.task.xpReward,
         goalId: this.goalId ?? undefined,
         dueDate: payloadBase.dueDate,
         reminderAt: reminderAt,

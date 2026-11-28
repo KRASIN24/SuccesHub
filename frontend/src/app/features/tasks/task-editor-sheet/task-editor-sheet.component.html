@@ -182,7 +182,15 @@
       </div>
 
       @if (xpPreview(); as preview) {
-        <p class="hint">{{ i18n.t('tasks.estXp', { xp: preview.estimatedTotalXp, remaining: preview.dailyXpRemaining }) }}</p>
+        <p class="hint">
+          {{
+            i18n.t('tasks.estXp', {
+              xp: uncappedPreviewXp() ?? preview.estimatedTotalXp,
+              remaining: preview.dailyXpRemaining,
+              today: preview.estimatedTotalXp,
+            })
+          }}
+        </p>
       }
 
       @if (mode === 'edit' && task) {

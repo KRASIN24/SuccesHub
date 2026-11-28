@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="
+            http://www.liquibase.org/xml/ns/dbchangelog
+            http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd"
+        logicalFilePath="db/changelog/2026-11-25-01-pulse-circuit-frame-label.xml">
+
+    <!-- Rename FRAME_STARTER_CIRCUIT display label to Pulse Circuit. -->
+    <changeSet id="2026-11-25-01-pulse-circuit-frame-label" author="cursor">
+        <update tableName="reward_definition" schemaName="successhub">
+            <column name="label" value="Pulse Circuit"/>
+            <where>key = 'FRAME_STARTER_CIRCUIT'</where>
+        </update>
+    </changeSet>
+
+</databaseChangeLog>

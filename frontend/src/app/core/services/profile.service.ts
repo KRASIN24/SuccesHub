@@ -1,10 +1,11 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, Injector, inject, signal } from '@angular/core';
 import { ApiService } from './api.service';
 import { Observable, tap } from 'rxjs';
 import { UserProfile } from '../models/profile.model';
 import { AppPreferencesService } from './app-preferences.service';
 import { ThemeService } from './theme.service';
 import { LocaleService } from './locale.service';
+import { ProductTourService } from '../../shared/components/product-tour/product-tour.service';
 
 @Injectable({
   providedIn: 'root',
@@ -14,6 +15,7 @@ export class ProfileService {
   private readonly prefs = inject(AppPreferencesService);
   private readonly theme = inject(ThemeService);
   private readonly locale = inject(LocaleService);
+  private readonly injector = inject(Injector);
   private readonly profileState = signal<UserProfile | null>(null);
   private hydrating = false;
 
@@ -49,6 +51,7 @@ export class ProfileService {
     locale: string;
     notifyInApp: boolean;
     emailNotifications: boolean;
+    tutorialCompleted: boolean;
   }>): Observable<UserProfile> {
     return this.api
       .patch<UserProfile>('/profile/preferences', body)
@@ -82,6 +85,8 @@ export class ProfileService {
       });
       this.theme.applyFromPreference();
       await this.locale.hydrate(profile.locale ?? 'en-US');
+      // Lazy resolve to avoid circular DI with ProductTourService → ProfileService.
+      this.injector.get(ProductTourService).maybeAutoStart(profile.tutorialCompleted);
     } finally {
       this.hydrating = false;
     }

@@ -43,5 +43,10 @@
     <include file="db/changelog/structure/2026-11-23-01-mail-outbox.xml"/>
     <include file="db/changelog/structure/2026-11-23-03-notification-preferences.xml"/>
     <include file="db/changelog/structure/2026-11-23-04-collapse-notification-preferences.xml"/>
+    <include file="db/changelog/structure/2026-11-24-01-user-profile-tutorial-completed.xml"/>
+    <include file="db/changelog/structure/2026-11-24-02-user-profile-welcome-gift-claimed.xml"/>
+    <include file="db/changelog/seed/2026-11-24-02-welcome-gift-rewards.xml"/>
+    <include file="db/changelog/seed/2026-11-25-01-pulse-circuit-frame-label.xml"/>
 </databaseChangeLog>
+
 

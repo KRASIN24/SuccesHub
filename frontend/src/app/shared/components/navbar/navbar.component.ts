@@ -35,6 +35,8 @@ const LOOT_REASON_BY_EN: Record<string, string> = {
   'your weekly ritual': 'weekly',
   'a grant': 'grant',
   'your progress': 'progress',
+  'defeating a campaign': 'campaign',
+  'your welcome gift': 'welcome',
 };
 
 /** English API labels → achievement keys (notification bodies store the English label). */
@@ -211,7 +213,8 @@ export class NavbarComponent implements OnInit {
       case 'ACHIEVEMENT_UNLOCKED':
         return 'military_tech';
       case 'CAMPAIGN_DEFEATED':
-        return 'swords';
+        // Classic Material Icons (not Symbols) — matches Campaigns nav.
+        return 'my_location';
       default:
         return 'notifications';
     }

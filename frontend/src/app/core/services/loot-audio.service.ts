@@ -12,6 +12,13 @@ type RevealTier = 'default' | 'silver' | 'gold';
 export class LootAudioService {
   private readonly prefs = inject(AppPreferencesService);
   private ctx: AudioContext | null = null;
+  private gestureUnlockBound = false;
+
+  constructor() {
+    // XP / level-up SFX fire after HTTP returns (outside the click stack).
+    // Unlock AudioContext on the first real gesture so those tones can play.
+    this.bindGestureUnlock();
+  }
 
   /** Soft ascending blip when XP is awarded. */
   playXpGain(): void {
@@ -36,21 +43,76 @@ export class LootAudioService {
     });
   }
 
-  /** Short fanfare for level-up overlay. */
+  /**
+   * Rank-up fanfare — same Web Audio path as chest/XP.
+   * Relies on {@link bindGestureUnlock} so async reward callbacks can still sound.
+   */
   playLevelUp(): void {
     if (!this.prefs.soundEffectsEnabled()) return;
     const ctx = this.context();
     if (!ctx) return;
 
+    // Resume may still be settling right after first gesture; ensure running before tones.
+    if (ctx.state === 'suspended') {
+      void ctx.resume().then(() => this.playLevelUp());
+      return;
+    }
+
     const now = ctx.currentTime;
-    const chord = [392.0, 493.88, 587.33, 784.0]; // G4 B4 D5 G5
-    chord.forEach((freq, i) => {
+
+    // Opening thud family matches chest open so rank-up is unmistakable vs XP blip.
+    this.tone(ctx, {
+      type: 'triangle',
+      freq: 140,
+      endFreq: 55,
+      start: now,
+      dur: 0.3,
+      peak: 0.36,
+      attack: 0.02,
+      freqRamp: 'exp',
+    });
+    this.tone(ctx, {
+      type: 'square',
+      freq: 880,
+      endFreq: 220,
+      start: now + 0.08,
+      dur: 0.16,
+      peak: 0.08,
+      attack: 0.01,
+      freqRamp: 'exp',
+    });
+    this.tone(ctx, {
+      type: 'triangle',
+      freq: 523.25, // C5
+      start: now + 0.12,
+      dur: 0.5,
+      peak: 0.3,
+      attack: 0.008,
+    });
+    this.tone(ctx, {
+      type: 'sine',
+      freq: 659.25, // E5
+      start: now + 0.17,
+      dur: 0.55,
+      peak: 0.26,
+      attack: 0.01,
+    });
+    this.tone(ctx, {
+      type: 'sine',
+      freq: 783.99, // G5
+      start: now + 0.22,
+      dur: 0.7,
+      peak: 0.24,
+      attack: 0.01,
+    });
+    const resolve = [392.0, 523.25, 659.25, 987.77]; // G4 C5 E5 B5
+    resolve.forEach((freq, i) => {
       this.tone(ctx, {
         type: i === 3 ? 'triangle' : 'sine',
         freq,
-        start: now + i * 0.09,
-        dur: 0.42,
-        peak: 0.09 - i * 0.01,
+        start: now + 0.32 + i * 0.035,
+        dur: 0.9,
+        peak: 0.22 - i * 0.015,
         attack: 0.015,
       });
     });
@@ -265,5 +327,30 @@ export class LootAudioService {
       void this.ctx.resume();
     }
     return this.ctx;
+  }
+
+  private bindGestureUnlock(): void {
+    if (typeof window === 'undefined' || this.gestureUnlockBound) return;
+    this.gestureUnlockBound = true;
+    const unlock = () => {
+      const ctx = this.context();
+      if (!ctx) return;
+      if (ctx.state === 'suspended') {
+        void ctx.resume();
+      }
+      // Browsers often keep the destination muted until a real start() runs inside a
+      // user gesture — resume() alone is not enough for later async SFX (rank-up).
+      try {
+        const buf = ctx.createBuffer(1, 1, ctx.sampleRate);
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.connect(ctx.destination);
+        src.start(0);
+      } catch {
+        /* ignore */
+      }
+    };
+    window.addEventListener('pointerdown', unlock, { capture: true });
+    window.addEventListener('keydown', unlock, { capture: true });
   }
 }

@@ -27,6 +27,15 @@ public interface LootBoxService {
     UUID grantLootBox(String userId, LootBoxSource source);
 
     /**
+     * Grants the one-time product-tour Welcome Gift (Newbie title, starter frame, XP Boost).
+     * Idempotent: returns {@code null} when already claimed.
+     *
+     * @param userId Keycloak subject ID
+     * @return created pending box ID, or {@code null} if already claimed
+     */
+    UUID grantWelcomeGift(String userId);
+
+    /**
      * Returns the static catalog of selectable box types with their rarity odds.
      *
      * @return ordered list of box type definitions

@@ -14,6 +14,7 @@ import { LoadingSkeletonComponent } from '../../shared/components/loading-skelet
 import { ErrorStateComponent } from '../../shared/components/error-state/error-state.component';
 import { FrameOrnamentsComponent } from '../../shared/components/frame-ornaments/frame-ornaments.component';
 import { StreakPanelComponent } from './streak-panel/streak-panel.component';
+import { ProductTourService } from '../../shared/components/product-tour/product-tour.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { TranslateService } from '../../core/i18n/translate.service';
 import { RewardLabelPipe, RarityLabelPipe } from '../../core/i18n/reward-label.pipe';
@@ -53,6 +54,7 @@ export class ProfileComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly achievementsApi = inject(AchievementService);
   private readonly tasksApi = inject(TaskService);
+  private readonly productTour = inject(ProductTourService);
   private readonly devTools = inject(DevToolsService);
   protected readonly i18n = inject(TranslateService);
   /** Shared equipped TITLE / FRAME — also drives navbar + dashboard chrome. */
@@ -179,29 +181,33 @@ export class ProfileComponent implements OnInit {
   }
 
   /**
-   * Equips a title/frame like a radio: the chosen item becomes Equipped and stays in place.
-   * Clicking the already-equipped item is a no-op (does not unequip).
+   * Toggle-equip a title/frame: click to equip (radio within type), click again to unequip.
+   * List order stays stable — only equipped flags flip.
    */
   equip(item: InventoryItem): void {
-    if (this.categoryOf(item.reward) === 'UTILITY' || this.busy() || item.equipped) {
+    if (this.categoryOf(item.reward) === 'UTILITY' || this.busy()) {
       return;
     }
 
     const type = item.reward.type;
+    const unequipping = item.equipped;
 
     // Optimistic: only flip equipped flags — never reorder the list.
     this.inventory.update((list) =>
       list.map((entry) => {
         if (entry.id === item.id) {
-          return { ...entry, equipped: true };
+          return { ...entry, equipped: !unequipping };
         }
-        if (entry.reward.type === type && entry.equipped) {
+        if (!unequipping && entry.reward.type === type && entry.equipped) {
           return { ...entry, equipped: false };
         }
         return entry;
       })
     );
     this.cosmetics.applyInventory(this.inventory());
+    if (!unequipping) {
+      this.productTour.notifyCosmeticEquipped();
+    }
 
     this.busy.set(true);
     this.gamification.equipInventoryItem(item.id).subscribe({

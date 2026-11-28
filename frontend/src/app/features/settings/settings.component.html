@@ -91,6 +91,36 @@
             <p class="field__error">{{ saveError() }}</p>
           }
         </div>
+
+        <div class="side-block">
+          <div class="section-heading">
+            <h2 class="section-heading__title">{{ 'settings.security' | translate }}</h2>
+            <span class="section-heading__rule" aria-hidden="true"></span>
+          </div>
+
+          <div class="side-card">
+            <div class="pref-row pref-row--stack">
+              <div>
+                <p class="pref-row__label">{{ 'settings.twoFactor' | translate }}</p>
+                <p class="pref-row__desc">
+                  @if (mfaEnabled()) {
+                    {{ 'settings.twoFactorOn' | translate }}
+                  } @else {
+                    {{ 'settings.twoFactorOff' | translate }}
+                  }
+                </p>
+              </div>
+              <button
+                type="button"
+                class="field__btn ghost-btn"
+                [disabled]="accountBusy()"
+                (click)="setupTwoFactor()"
+              >
+                {{ mfaEnabled() ? ('settings.manageTwoFactor' | translate) : ('settings.setupTwoFactor' | translate) }}
+              </button>
+            </div>
+          </div>
+        </div>
       </section>
 
       <aside class="settings-side">
@@ -144,6 +174,26 @@
 
         <div class="side-block">
           <div class="section-heading">
+            <h2 class="section-heading__title">{{ 'settings.help' | translate }}</h2>
+            <span class="section-heading__rule" aria-hidden="true"></span>
+          </div>
+
+          <div class="side-card">
+            <div class="pref-row pref-row--stack">
+              <div>
+                <p class="pref-row__label">{{ 'settings.tourReplay' | translate }}</p>
+                <p class="pref-row__desc">{{ 'settings.tourReplayDesc' | translate }}</p>
+              </div>
+              <app-glitch-button
+                [label]="'settings.tourReplay' | translate"
+                (pressed)="startProductTour()"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="side-block">
+          <div class="section-heading">
             <h2 class="section-heading__title">{{ 'settings.notifications' | translate }}</h2>
             <span class="section-heading__rule" aria-hidden="true"></span>
           </div>
@@ -160,36 +210,6 @@
               [checked]="preferences().emailNotifications"
               (checkedChange)="setPreference('emailNotifications', $event)"
             />
-          </div>
-        </div>
-
-        <div class="side-block">
-          <div class="section-heading">
-            <h2 class="section-heading__title">{{ 'settings.security' | translate }}</h2>
-            <span class="section-heading__rule" aria-hidden="true"></span>
-          </div>
-
-          <div class="side-card">
-            <div class="pref-row pref-row--stack">
-              <div>
-                <p class="pref-row__label">{{ 'settings.twoFactor' | translate }}</p>
-                <p class="pref-row__desc">
-                  @if (mfaEnabled()) {
-                    {{ 'settings.twoFactorOn' | translate }}
-                  } @else {
-                    {{ 'settings.twoFactorOff' | translate }}
-                  }
-                </p>
-              </div>
-              <button
-                type="button"
-                class="field__btn ghost-btn"
-                [disabled]="accountBusy()"
-                (click)="setupTwoFactor()"
-              >
-                {{ mfaEnabled() ? ('settings.manageTwoFactor' | translate) : ('settings.setupTwoFactor' | translate) }}
-              </button>
-            </div>
           </div>
         </div>
       </aside>

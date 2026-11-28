@@ -34,14 +34,16 @@
       "CAMPAIGN_DEFEATED": "Campaign defeated",
       "TASK_REMINDER": "Task reminder"
     },
-    "bossSlain": "{{name}} — Defeated.",
+    "bossSlain": "{{name}} is complete.",
     "streakLoot": "You earned a {{box}} for your streak.",
     "lootAwaits": "A {{box}} awaits from {{reason}}.",
     "reason": {
       "achievement": "an achievement unlock",
       "weekly": "your weekly cycle",
       "grant": "a grant",
-      "progress": "your progress"
+      "progress": "your progress",
+      "campaign": "defeating a campaign",
+      "welcome": "your welcome gift"
     }
   },
   "home": {
@@ -108,7 +110,7 @@
     "priority": "Priority",
     "noBossLink": "No campaign link",
     "bossLink": "Campaign link",
-    "estXp": "Est. +{{xp}} XP ({{remaining}} remaining today)",
+    "estXp": "Est. +{{xp}} XP · today you can earn +{{today}} ({{remaining}} left on the daily cap)",
     "save": "Save",
     "cancel": "Cancel",
     "delete": "Delete",
@@ -254,7 +256,7 @@
     "labelTasksCompleted": "Tasks completed",
     "labelAchievements": "Achievements",
     "collection": "Collection",
-    "collectionSub": "Equip one title and one frame",
+    "collectionSub": "Equip one title and one frame — click again to unequip",
     "emptyInventory": "Nothing here yet. Open The Vault to unlock titles and frames.",
     "goToCache": "Go to The Vault",
     "titles": "Titles",
@@ -324,7 +326,10 @@
     "deleteHint": "Your account will be deactivated for 30 days. Progress is kept; after that it is permanently deleted. Sign in again within 30 days and choose Reactivate to cancel. Type DELETE to confirm.",
     "typeDelete": "Type DELETE",
     "deleteConfirmFailed": "Type DELETE to confirm.",
-    "deleteFailed": "Failed to delete account."
+    "deleteFailed": "Failed to delete account.",
+    "help": "Help",
+    "tourReplay": "Start tutorial",
+    "tourReplayDesc": "Walk through the daily loop again."
   },
   "loot": {
     "eyebrow": "The Vault",
@@ -394,6 +399,7 @@
     "achievementUnlocked": "{{name}} unlocked!",
     "levelUp": "Rank up!",
     "levelN": "Rank {{level}}",
+    "levelUpDismiss": "Tap anywhere to continue",
     "bossDefeated": "{{name}} — Defeated! +{{xp}} XP",
     "bossDamageExtra": " · {{delta}} damage",
     "bossHit": "{{name}}: +{{delta}} pending · {{pct}}% HP remaining",
@@ -411,6 +417,7 @@
   "rewards": {
     "TITLE_VETERAN": "Veteran",
     "TITLE_INITIATED": "Initiated",
+    "TITLE_NEWBIE": "Newbie",
     "TITLE_SOVEREIGN_MIND": "Focused",
     "TITLE_APEX_OPERATOR": "Unbroken",
     "TITLE_RELENTLESS": "Relentless",
@@ -418,6 +425,7 @@
     "FRAME_BRONZE_CIRCUIT": "Bug Antennae",
     "FRAME_SILVER_SIGIL": "Bunny Ears",
     "FRAME_GOLD_SOVEREIGN": "Royal Crown",
+    "FRAME_STARTER_CIRCUIT": "Pulse Circuit",
     "STREAK_SHIELD": "Streak Shield",
     "XP_BOOST": "XP Boost",
     "DOUBLE_STRIKE": "Double Strike",
@@ -487,5 +495,41 @@
   "profilePage": {
     "title": "Profile",
     "subtitle": "Rank, streak, and collection."
+  },
+  "tour": {
+    "dialogLabel": "Product tour",
+    "stepOf": "Step {{n}} of {{total}}",
+    "next": "Next",
+    "previous": "Previous",
+    "skip": "Skip",
+    "finish": "Finish",
+    "hintClickCheckbox": "Click the pulsing checkbox on Starter quest.",
+    "hintClickOpen": "Click OPEN on The Vault to run the reveal.",
+    "hintClickStrike": "Click Final Strike on Tour Training Dummy.",
+    "hintEquip": "Equip a title or frame from your collection.",
+    "vaultTitle": "Open your Welcome Gift",
+    "vaultBody": "Your Welcome Gift is ready. Click OPEN to claim it.",
+    "welcomeTitle": "Welcome to SuccessHub",
+    "welcomeBody": "A short walk through the daily loop. Use Next, Previous, or Skip anytime.",
+    "navTitle": "Your command map",
+    "navBody": "Dashboard, Tasks, Campaigns, Achievements, The Vault, and Profile. Settings sits at the bottom of the sidebar.",
+    "progressTitle": "Level, XP, streak",
+    "progressBody": "Completing work earns XP and levels. Your streak grows when you show up each day.",
+    "missionsTitle": "Commit today's work",
+    "missionsBody": "Tasks scheduled for today land here. The loop starts when you commit work.",
+    "tasksTitle": "Complete your starter quest",
+    "tasksBody": "If you had no categories, we created Starter for you. Tick the pulsing checkbox on Starter quest to earn XP and bank damage on the Training Dummy.",
+    "campaignsTitle": "Final Strike the Training Dummy",
+    "campaignsBody": "Your starter quest banked damage. Hit Final Strike on Tour Training Dummy to claim a one-time Welcome Gift.",
+    "profileTitle": "Wear your progress",
+    "profileBody": "Equip the Newbie title or Bug Antennae frame from the Welcome Gift.",
+    "calendarTitle": "Streak calendar",
+    "calendarBody": "The calendar shows consistency day by day — your rhythm at a glance.",
+    "shieldsTitle": "Shields & boosts",
+    "shieldsBody": "Utility cards live beside the calendar. Your Welcome Gift Surge Token shows up here — bank shields or spend boosts when you need them.",
+    "sealTitle": "Seal the day",
+    "sealBody": "When the day qualifies, Seal it here to close the daily cycle and celebrate.",
+    "doneTitle": "You're ready",
+    "doneBody": "That's the loop. Replay anytime from Settings — rewards are one-time, so replays won't farm XP or duplicate cosmetics."
   }
 }

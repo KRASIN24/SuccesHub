@@ -9,6 +9,7 @@ import com.successhub.appdomain.repository.StreakDayOverrideRepository;
 import com.successhub.appdomain.repository.TaskRepository;
 import com.successhub.appdomain.repository.UserInventoryRepository;
 import com.successhub.appdomain.repository.UserLootBoxRepository;
+import com.successhub.appdomain.repository.UserProfileRepository;
 import com.successhub.appdomain.service.gamification.GamificationTimeUtil;
 import com.successhub.appdomain.config.GamificationProperties;
 import org.junit.jupiter.api.BeforeEach;
@@ -38,6 +39,7 @@ class LootBoxServiceImplStreakTest {
     @Mock LootBoxContentRepository contentRepository;
     @Mock RewardDefinitionRepository rewardDefinitionRepository;
     @Mock UserInventoryRepository inventoryRepository;
+    @Mock UserProfileRepository profileRepository;
     @Mock TaskRepository taskRepository;
     @Mock StreakDayOverrideRepository overrideRepository;
     @Mock GamificationTimeUtil timeUtil;
@@ -52,7 +54,7 @@ class LootBoxServiceImplStreakTest {
         properties.setWeeklyLootMinQualifyingDays(3);
         service = new LootBoxServiceImpl(
                 lootBoxRepository, contentRepository, rewardDefinitionRepository,
-                inventoryRepository, taskRepository, overrideRepository, properties, timeUtil,
+                inventoryRepository, profileRepository, taskRepository, overrideRepository, properties, timeUtil,
                 org.mockito.Mockito.mock(org.springframework.context.ApplicationEventPublisher.class));
 
         lenient().when(lootBoxRepository.save(any(UserLootBox.class))).thenAnswer(inv -> {
