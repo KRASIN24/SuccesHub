@@ -129,24 +129,48 @@ Swagger (dev profile): http://localhost:8082/swagger-ui/index.html
 
 **Prerequisites:** Docker Desktop · JDK 21 · Node.js 20+
 
+Secrets live in **gitignored** `docker/.env` (never commit them). Compose and Spring require them.
+
 ```powershell
+# 0) Local secrets (once per machine / after rotation)
+cd docker
+Copy-Item .env.example .env
+# Edit docker/.env — replace every CHANGE_ME_* value with your own secrets
+cd ..
+
 # 1) Infrastructure (Postgres + Keycloak + Adminer + Mailpit)
+#    realm-render writes keycloak-export/*-realm-realm.json from the template + .env
 cd docker
 docker compose up -d --wait
 cd ..
 
-# 2) API — profile `dev`, http://localhost:8082
+# 2) Load the same secrets into this shell for host-run Spring
+Get-Content .\docker\.env | ForEach-Object {
+  if ($_ -match '^\s*#' -or $_ -notmatch '=') { return }
+  $k, $v = $_.Split('=', 2)
+  Set-Item -Path "Env:$($k.Trim())" -Value $v.Trim()
+}
+
+# 3) API — profile `dev`, http://localhost:8082
 .\mvnw.cmd spring-boot:run
 
-# 3) UI — http://localhost:4200
+# 4) UI — http://localhost:4200
 cd frontend
 npm install
 npm start
 ```
 
 1. Open http://localhost:4200  
-2. Sign in with Keycloak seed credentials: **`testuser` / `testpass`**  
+2. Sign in with Keycloak seed user **`SEED_USER_USERNAME` / `SEED_USER_PASSWORD`** from your `docker/.env` (not the old hardcoded `testpass`)  
 3. You land on the dashboard after OAuth redirect  
+
+Keycloak imports the realm only when the DB is empty (`IGNORE_EXISTING`). After changing `SEED_USER_*`, OAuth secrets, or DB password in `docker/.env`, wipe and recreate once:
+
+```powershell
+cd docker
+docker compose down -v
+docker compose up -d --wait
+```
 
 | Service | Port / URL |
 |---------|------------|
@@ -204,17 +228,31 @@ docker compose --profile app up -d --build
 
 Then open http://localhost:4200 (nginx SPA + proxied API). Do not run host `ng serve` / Spring and Compose `frontend` / `backend` at the same time (port clash).
 
+### Local secrets (`docker/.env`)
+
+| Variable | Purpose |
+|----------|---------|
+| `POSTGRES_PASSWORD` / `SUCCESSHUB_DB_PASSWORD` | Postgres (must match each other for Compose) |
+| `KEYCLOAK_ADMIN` / `KEYCLOAK_ADMIN_PASSWORD` | Keycloak master console bootstrap |
+| `SUCCESSHUB_OAUTH_CLIENT_SECRET` | Confidential OAuth client (`successhub-backend`) |
+| `SUCCESSHUB_KEYCLOAK_ADMIN_CLIENT_SECRET` | Service-account client for admin API |
+| `SEED_USER_USERNAME` / `SEED_USER_PASSWORD` | Local demo user imported with the realm |
+
+Tracked files only reference `${VAR}` (or a template). Generated realm JSON is gitignored. CI runs Gitleaks on PRs.
+
 ### Non-local hosts (env overrides)
 
 No code edits — set `SUCCESSHUB_*` (and usually `SPRING_PROFILES_ACTIVE=prod`). Important ones:
 
-| Variable | Local default | Purpose |
-|----------|---------------|---------|
-| `SUCCESSHUB_FRONTEND_URL` | `http://localhost:4200/` | Post-login / logout SPA URL |
-| `SUCCESSHUB_CORS_ORIGINS` | `http://localhost:4200,…` | Allowed CORS origins |
-| `SUCCESSHUB_OAUTH_REDIRECT_URI` | `http://localhost:4200/login/oauth2/code/keycloak` | Must match Keycloak client |
-| `SUCCESSHUB_OAUTH_CLIENT_SECRET` | `changeme` | Replace outside local demo |
-| `SUCCESSHUB_DB_*` | localhost Postgres | JDBC URL / user / password |
+| Variable | Notes |
+|----------|-------|
+| `SUCCESSHUB_FRONTEND_URL` | Post-login / logout SPA URL (local default `http://localhost:4200/`) |
+| `SUCCESSHUB_CORS_ORIGINS` | Allowed CORS origins |
+| `SUCCESSHUB_OAUTH_REDIRECT_URI` | Must match Keycloak client |
+| `SUCCESSHUB_OAUTH_CLIENT_SECRET` | **Required** — no weak default in `application.yaml` |
+| `SUCCESSHUB_KEYCLOAK_ADMIN_CLIENT_SECRET` | **Required** — admin service account |
+| `SUCCESSHUB_DB_PASSWORD` | **Required** — JDBC password |
+| `SUCCESSHUB_DB_URL` / `SUCCESSHUB_DB_USER` | JDBC URL / user |
 
 Full table + Keycloak checklist: [Auth env (W9)](https://app.notion.com/p/3e5b2614a9c081279dc8f754ef1a355e) · [Docker apps (W10)](https://app.notion.com/p/3e8b2614a9c08105adc0e6d135b0dc3c) (Notion).
 

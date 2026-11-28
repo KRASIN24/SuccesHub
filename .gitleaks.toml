@@ -1,0 +1,23 @@
+# Allow documented placeholders / test-only values; real secrets stay in gitignored .env.
+title = "SuccessHub"
+
+[allowlist]
+description = "Build caches, local env templates, and test-only placeholders"
+paths = [
+  '''(.*?)(\.|/)env\.example$''',
+  '''src/test/resources/.*''',
+  '''\.local/.*''',
+  '''(^|/)target/.*''',
+  '''(^|/)node_modules/.*''',
+  '''(^|/)\.angular/.*''',
+  '''(^|/)frontend/dist/.*''',
+]
+regexes = [
+  '''CHANGE_ME_[A-Za-z0-9_]+''',
+  '''test-admin-client-secret''',
+  '''test-oauth-client-secret''',
+  '''test-db-password''',
+  '''ci-test-db-password''',
+  '''ci-test-oauth-client-secret''',
+  '''ci-test-admin-client-secret''',
+]

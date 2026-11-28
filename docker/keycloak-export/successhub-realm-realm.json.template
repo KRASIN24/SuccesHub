@@ -75,7 +75,7 @@
       "credentials": [
         {
           "type": "password",
-          "value": "testpass"
+          "value": "$SEED_USER_PASSWORD"
         }
       ],
       "realmRoles": ["USER"]
@@ -101,7 +101,7 @@
       "enabled": true,
       "protocol": "openid-connect",
       "publicClient": false,
-      "secret": "changeme",
+      "secret": "$SUCCESSHUB_OAUTH_CLIENT_SECRET",
       "standardFlowEnabled": true,
       "directAccessGrantsEnabled": false,
       "rootUrl": "http://localhost:4200",
@@ -145,7 +145,7 @@
       "enabled": true,
       "protocol": "openid-connect",
       "publicClient": false,
-      "secret": "admin-changeme",
+      "secret": "$SUCCESSHUB_KEYCLOAK_ADMIN_CLIENT_SECRET",
       "serviceAccountsEnabled": true,
       "standardFlowEnabled": false,
       "directAccessGrantsEnabled": false,

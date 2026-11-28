@@ -40,10 +40,23 @@ coverage/
 tmp/
 .worktrees/
 
-# Local env
+# Local env / secrets (never commit)
 .env
-.env.local
-environment.local.ts
+.env.*
+!.env.example
+!**/.env.example
+docker/.env
+**/environment.local.ts
+*.pem
+*.key
+*.p12
+*.jks
+secrets/
+credentials.json
+
+# Generated Keycloak realm (from template + docker/.env)
+docker/keycloak-export/*-realm-realm.json
+!docker/keycloak-export/*.json.template
 
 # Local workspace cache (knowledge graph, notes)
 .local/

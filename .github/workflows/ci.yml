@@ -9,6 +9,20 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
   backend:
     name: Backend
     runs-on: ubuntu-24.04
@@ -25,6 +39,10 @@ jobs:
 
       - name: Run tests
         run: chmod +x mvnw && ./mvnw test
+        env:
+          SUCCESSHUB_DB_PASSWORD: ci-test-db-password
+          SUCCESSHUB_OAUTH_CLIENT_SECRET: ci-test-oauth-client-secret
+          SUCCESSHUB_KEYCLOAK_ADMIN_CLIENT_SECRET: ci-test-admin-client-secret
 
   frontend:
     name: Frontend

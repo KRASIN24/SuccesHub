@@ -1,6 +1,6 @@
 <component name="ProjectRunConfigurationManager">
   <configuration default="false" name="Start Infrastructure" type="ShConfigurationType" folderName="Docker infra">
-    <option name="SCRIPT_TEXT" value="docker compose -f docker/docker-compose.yml up -d --wait" />
+    <option name="SCRIPT_TEXT" value="if (-not (Test-Path 'docker/.env')) { Write-Error 'Missing docker/.env — copy docker/.env.example to docker/.env and set secrets first.'; exit 1 }; docker compose -f docker/docker-compose.yml up -d --wait" />
     <option name="INDEPENDENT_SCRIPT_PATH" value="true" />
     <option name="SCRIPT_PATH" value="" />
     <option name="SCRIPT_OPTIONS" value="" />

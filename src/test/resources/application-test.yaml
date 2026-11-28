@@ -1,0 +1,15 @@
+# Test-only placeholders so @SpringBootTest can resolve required secret properties.
+# Not used outside the test profile; real local secrets live in docker/.env.
+successhub:
+  keycloak:
+    admin-client-secret: test-admin-client-secret
+
+spring:
+  datasource:
+    password: test-db-password
+  security:
+    oauth2:
+      client:
+        registration:
+          keycloak:
+            client-secret: test-oauth-client-secret
