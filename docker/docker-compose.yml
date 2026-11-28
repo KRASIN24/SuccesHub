@@ -1,7 +1,7 @@
 # Default: infra only (Postgres + Keycloak + Adminer + Mailpit) — day-to-day local dev.
 # Full stack (infra + Spring + nginx SPA):
 #   docker compose --profile app up -d --build
-# Env / profile notes: root README + Notion Auth env / Docker apps.
+# Secrets: copy .env.example → .env and fill values (gitignored). See root README.
 # Mailpit UI: http://localhost:8025  SMTP: localhost:1025
 
 services:
@@ -18,9 +18,9 @@ services:
     image: postgres:16
     container_name: successhub-postgres
     environment:
-      POSTGRES_DB: successhub
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in docker/.env}
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in docker/.env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in docker/.env}
     ports:
       - "5432:5432"
     volumes:
@@ -28,21 +28,32 @@ services:
       - ./01-init.sql:/docker-entrypoint-initdb.d/01-init.sql
       - ./02-init-keycloak-db.sh:/docker-entrypoint-initdb.d/02-init-keycloak-db.sh
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER"]
       interval: 10s
       timeout: 5s
       retries: 5
+
+  realm-render:
+    image: alpine:3.20
+    container_name: successhub-realm-render
+    env_file: .env
+    volumes:
+      - ./keycloak-export:/work/keycloak-export
+      - ./generate-realm.sh:/work/generate-realm.sh:ro
+    working_dir: /work
+    entrypoint: ["/bin/sh", "/work/generate-realm.sh"]
+    restart: "no"
 
   keycloak:
     image: quay.io/keycloak/keycloak:21.1.1
     container_name: successhub-keycloak
     environment:
-      KEYCLOAK_ADMIN: admin
-      KEYCLOAK_ADMIN_PASSWORD: admin
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN:?Set KEYCLOAK_ADMIN in docker/.env}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Set KEYCLOAK_ADMIN_PASSWORD in docker/.env}
       KC_DB: postgres
       KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
-      KC_DB_USERNAME: postgres
-      KC_DB_PASSWORD: postgres
+      KC_DB_USERNAME: ${POSTGRES_USER:?Set POSTGRES_USER in docker/.env}
+      KC_DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in docker/.env}
       KC_HTTP_PORT: 8080
       KC_METRICS_ENABLED: "true"
       KEYCLOAK_IMPORT: /opt/keycloak/data/import/successhub-realm-realm.json
@@ -62,14 +73,19 @@ services:
     ports:
       - "8080:8080"
     volumes:
-      - ./keycloak-export/successhub-realm-realm.json:/opt/keycloak/data/import/successhub-realm-realm.json
+      - ./keycloak-export/successhub-realm-realm.json:/opt/keycloak/data/import/successhub-realm-realm.json:ro
       - ./themes/successhub:/opt/keycloak/themes/successhub
+    # --import-realm uses IGNORE_EXISTING: first boot (empty volume) imports
+    # seed user + clients from the rendered JSON. After changing SEED_USER_* or
+    # client secrets in docker/.env, run: docker compose down -v && up -d --wait
     command: ["start-dev", "--import-realm"]
     depends_on:
       postgres:
         condition: service_healthy
       mailpit:
         condition: service_started
+      realm-render:
+        condition: service_completed_successfully
     restart: unless-stopped
 
   adminer:
@@ -90,14 +106,14 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: prod
       SUCCESSHUB_DB_URL: jdbc:postgresql://postgres:5432/successhub
-      SUCCESSHUB_DB_USER: postgres
-      SUCCESSHUB_DB_PASSWORD: postgres
+      SUCCESSHUB_DB_USER: ${SUCCESSHUB_DB_USER:?Set SUCCESSHUB_DB_USER in docker/.env}
+      SUCCESSHUB_DB_PASSWORD: ${SUCCESSHUB_DB_PASSWORD:?Set SUCCESSHUB_DB_PASSWORD in docker/.env}
       # Browser-facing (SPA origin via nginx on :4200)
       SUCCESSHUB_FRONTEND_URL: http://localhost:4200/
       SUCCESSHUB_CORS_ORIGINS: http://localhost:4200,http://localhost:8080
       SUCCESSHUB_OAUTH_REDIRECT_URI: http://localhost:4200/login/oauth2/code/keycloak
-      SUCCESSHUB_OAUTH_CLIENT_ID: successhub-backend
-      SUCCESSHUB_OAUTH_CLIENT_SECRET: changeme
+      SUCCESSHUB_OAUTH_CLIENT_ID: ${SUCCESSHUB_OAUTH_CLIENT_ID:?Set SUCCESSHUB_OAUTH_CLIENT_ID in docker/.env}
+      SUCCESSHUB_OAUTH_CLIENT_SECRET: ${SUCCESSHUB_OAUTH_CLIENT_SECRET:?Set SUCCESSHUB_OAUTH_CLIENT_SECRET in docker/.env}
       # Browser redirects → published Keycloak port
       SUCCESSHUB_KEYCLOAK_AUTH_URI: http://localhost:8080/realms/successhub-realm/protocol/openid-connect/auth
       SUCCESSHUB_KEYCLOAK_LOGOUT_URI: http://localhost:8080/realms/successhub-realm/protocol/openid-connect/logout
@@ -106,8 +122,8 @@ services:
       SUCCESSHUB_KEYCLOAK_JWK_URI: http://keycloak:8080/realms/successhub-realm/protocol/openid-connect/certs
       SUCCESSHUB_KEYCLOAK_USERINFO_URI: http://keycloak:8080/realms/successhub-realm/protocol/openid-connect/userinfo
       SUCCESSHUB_KEYCLOAK_SERVER_URL: http://keycloak:8080
-      SUCCESSHUB_KEYCLOAK_ADMIN_CLIENT_ID: successhub-admin
-      SUCCESSHUB_KEYCLOAK_ADMIN_CLIENT_SECRET: admin-changeme
+      SUCCESSHUB_KEYCLOAK_ADMIN_CLIENT_ID: ${SUCCESSHUB_KEYCLOAK_ADMIN_CLIENT_ID:?Set SUCCESSHUB_KEYCLOAK_ADMIN_CLIENT_ID in docker/.env}
+      SUCCESSHUB_KEYCLOAK_ADMIN_CLIENT_SECRET: ${SUCCESSHUB_KEYCLOAK_ADMIN_CLIENT_SECRET:?Set SUCCESSHUB_KEYCLOAK_ADMIN_CLIENT_SECRET in docker/.env}
       # Compose network hostname (host-run API uses localhost:1025 via application defaults)
       SPRING_MAIL_HOST: mailpit
       SPRING_MAIL_PORT: "1025"
