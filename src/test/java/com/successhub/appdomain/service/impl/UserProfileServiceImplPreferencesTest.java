@@ -41,7 +41,7 @@ class UserProfileServiceImplPreferencesTest {
         when(repository.save(any(UserProfile.class))).thenAnswer(i -> i.getArgument(0));
 
         var dto = service.updatePreferences("kc-1", new UpdatePreferencesRequest(
-                false, "pl-PL", null, null));
+                false, "pl-PL", null, null, null));
 
         assertFalse(dto.darkTheme());
         assertEquals("pl-PL", dto.locale());
@@ -51,7 +51,7 @@ class UserProfileServiceImplPreferencesTest {
     void updatePreferences_rejectsUnsupportedLocale() {
         assertThrows(IllegalArgumentException.class,
                 () -> service.updatePreferences("kc-1", new UpdatePreferencesRequest(
-                        null, "de-DE", null, null)));
+                        null, "de-DE", null, null, null)));
     }
 
     @Test
@@ -62,16 +62,18 @@ class UserProfileServiceImplPreferencesTest {
         profile.setLocale("pl-PL");
         profile.setNotifyInApp(false);
         profile.setEmailNotifications(false);
+        profile.setTutorialCompleted(true);
         when(repository.findByKeycloakId("kc-1")).thenReturn(Optional.of(profile));
         when(repository.save(any(UserProfile.class))).thenAnswer(i -> i.getArgument(0));
 
         var dto = service.updatePreferences("kc-1", new UpdatePreferencesRequest(
-                null, null, null, null));
+                null, null, null, null, null));
 
         assertFalse(dto.darkTheme());
         assertEquals("pl-PL", dto.locale());
         assertFalse(dto.notifyInApp());
         assertFalse(dto.emailNotifications());
+        assertTrue(dto.tutorialCompleted());
     }
 
     @Test
@@ -82,10 +84,25 @@ class UserProfileServiceImplPreferencesTest {
         when(repository.save(any(UserProfile.class))).thenAnswer(i -> i.getArgument(0));
 
         var dto = service.updatePreferences("kc-1", new UpdatePreferencesRequest(
-                null, null, false, false));
+                null, null, false, false, null));
 
         assertFalse(dto.notifyInApp());
         assertFalse(dto.emailNotifications());
         assertTrue(profile.isDarkTheme());
+    }
+
+    @Test
+    void updatePreferences_setsTutorialCompleted() {
+        UserProfile profile = new UserProfile();
+        profile.setKeycloakId("kc-1");
+        profile.setTutorialCompleted(false);
+        when(repository.findByKeycloakId("kc-1")).thenReturn(Optional.of(profile));
+        when(repository.save(any(UserProfile.class))).thenAnswer(i -> i.getArgument(0));
+
+        var dto = service.updatePreferences("kc-1", new UpdatePreferencesRequest(
+                null, null, null, null, true));
+
+        assertTrue(dto.tutorialCompleted());
+        assertTrue(profile.isTutorialCompleted());
     }
 }

@@ -76,11 +76,12 @@ public class ProfileController {
     }
 
     /**
-     * Updates UI theme, locale, and notification preferences for the authenticated user.
+     * Updates UI theme, locale, notification, and product-tour preferences for the authenticated user.
      */
     @Operation(
             summary = "Update UI preferences",
-            description = "Persists theme, locale, and the in-app / email notification master switches. Null fields are left unchanged. Password-reset and welcome mails are not controlled here."
+            description = "Persists theme, locale, in-app / email notification master switches, and tutorialCompleted "
+                    + "(first-login product tour). Null fields are left unchanged. Password-reset and welcome mails are not controlled here."
     )
     @ApiResponse(responseCode = "200", description = "Preferences updated")
     @ApiResponse(responseCode = "400", description = "Invalid locale or body")
