@@ -21,6 +21,7 @@ import { LoadingSkeletonComponent } from '../../shared/components/loading-skelet
 import { ErrorStateComponent } from '../../shared/components/error-state/error-state.component';
 import { GlitchButtonComponent } from '../../shared/components/glitch-button/glitch-button.component';
 import { GlitchCheckboxComponent } from '../../shared/components/glitch-checkbox/glitch-checkbox.component';
+import { ProductTourService } from '../../shared/components/product-tour/product-tour.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { TranslateService } from '../../core/i18n/translate.service';
 import {
@@ -74,6 +75,7 @@ export class TasksComponent implements OnInit {
   private readonly taskService = inject(TaskService);
   private readonly goalService = inject(GoalService);
   private readonly celebrations = inject(GamificationCelebrationService);
+  private readonly productTour = inject(ProductTourService);
   private readonly route = inject(ActivatedRoute);
 
   readonly loading = signal(true);
@@ -513,6 +515,15 @@ export class TasksComponent implements OnInit {
       sortOrder: column.sortOrder,
       ...overrides,
     };
+  }
+
+  /** Marks the seeded starter quest while the tour waits for a checkbox click. */
+  isTourStarter(task: Task): boolean {
+    return (
+      this.productTour.pulseStarterCheckbox() &&
+      !!task.id &&
+      task.id === this.productTour.starterTaskId()
+    );
   }
 
   toggleTask(task: Task, column: QuestColumn): void {

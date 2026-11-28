@@ -11,6 +11,13 @@
   margin-bottom: 4rem;
 }
 
+.hero-progress {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
 .hex-level {
   /* Soft gold halo — no near-black ink bloom on white. */
   filter: drop-shadow(0 8px 20px rgba(196, 146, 26, 0.22));

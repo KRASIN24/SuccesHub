@@ -6,6 +6,7 @@ import { LootPendingService } from './loot-pending.service';
 import { NotificationService } from './notification.service';
 import { AppPreferencesService } from './app-preferences.service';
 import { LootAudioService } from './loot-audio.service';
+import { ProductTourService } from '../../shared/components/product-tour/product-tour.service';
 
 /**
  * Global celebration overlays (XP tick, level-up, achievements, boss damage).
@@ -24,6 +25,7 @@ export class GamificationCelebrationService {
   private readonly notifications = inject(NotificationService);
   private readonly prefs = inject(AppPreferencesService);
   private readonly audio = inject(LootAudioService);
+  private readonly productTour = inject(ProductTourService);
   private sequence = 0;
 
   readonly xpTrigger = signal<{ xp: number; tick: number } | null>(null);
@@ -78,6 +80,7 @@ export class GamificationCelebrationService {
 
   /** Plays strike / Final Strike result (damage toast + optional kill cinematic). */
   handleStrike(damage: BossDamage): void {
+    this.productTour.notifyCampaignStrike(damage.goalId, damage.goalCompleted);
     this.playBossSfx(damage);
     setTimeout(() => {
       if (this.shouldShowBossToast(damage)) {
@@ -86,7 +89,12 @@ export class GamificationCelebrationService {
       this.goalsRefreshTick.update((n) => n + 1);
     }, 50);
     if (damage.goalCompleted) {
+      // Campaign defeat grants a pending cache — refresh bell + vault badge immediately.
+      this.lootPending.notifyEarned(1);
       this.notifications.refresh();
+      if (this.shouldShowCacheToast()) {
+        this.cacheEarnedTrigger.set({ count: 1, tick: ++this.sequence });
+      }
       if (damage.goalXpReward > 0) {
         this.audio.playXpGain();
         this.profileService.refreshProfile().subscribe({

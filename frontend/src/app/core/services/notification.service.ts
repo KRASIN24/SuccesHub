@@ -29,7 +29,9 @@ export class NotificationService {
   refresh(): void {
     // Fetch a wider window so disabled types do not starve the visible list.
     this.list(50).subscribe({
-      next: (rows) => this.rawItems.set(rows),
+      next: (rows) => {
+        this.rawItems.set(rows);
+      },
       error: (err) => console.error('Failed to load notifications', err),
     });
   }

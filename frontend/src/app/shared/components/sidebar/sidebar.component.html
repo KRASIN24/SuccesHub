@@ -1,4 +1,4 @@
-<nav class="sidebar" aria-label="Main navigation">
+<nav class="sidebar" aria-label="Main navigation" data-tour="tour-sidebar">
   <button
     type="button"
     class="sidebar-close"
@@ -39,6 +39,7 @@
         [routerLink]="item.route"
         routerLinkActive="active"
         [attr.aria-label]="item.labelKey | translate"
+        [attr.data-tour]="item.route === '/settings' ? 'tour-nav-settings' : null"
       >
         <span class="material-icons nav-icon">{{ item.icon }}</span>
         <span class="nav-label">{{ item.labelKey | translate }}</span>

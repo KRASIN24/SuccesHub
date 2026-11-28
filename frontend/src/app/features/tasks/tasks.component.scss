@@ -705,6 +705,28 @@
   color: inherit;
 }
 
+.tour-pulse-row {
+  position: relative;
+  z-index: 2;
+}
+
+:host ::ng-deep .tour-pulse-check .glitch-checkbox__box {
+  animation: tour-check-pulse 1.2s ease-in-out infinite;
+  border-radius: 6px;
+}
+
+@keyframes tour-check-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(245, 190, 66, 0.55);
+    filter: brightness(1);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(245, 190, 66, 0);
+    filter: brightness(1.35);
+  }
+}
+
 @media (max-width: 680px) {
   .quest-log {
     padding: 1.5rem 1.25rem;

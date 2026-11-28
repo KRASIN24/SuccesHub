@@ -129,13 +129,14 @@
         </form>
       }
 
-      <div class="boss-grid">
+      <div class="boss-grid" data-tour="tour-goals-grid">
         @for (boss of activeGoals(); track boss.id) {
           <article
             class="boss-card surface-card"
             [class.featured]="boss.featured"
             [class.low-hp]="isLowHp(boss)"
             [class.final-ready]="isFinalStrike(boss)"
+            [attr.data-tour]="isTourDummy(boss) ? 'tour-campaign-dummy' : null"
             role="link"
             tabindex="0"
             (click)="openDetail(boss)"
@@ -179,6 +180,7 @@
                 type="button"
                 class="attack-btn"
                 [class.final]="isFinalStrike(boss)"
+                [attr.data-tour]="isTourDummy(boss) ? 'tour-campaign-strike' : null"
                 [disabled]="!canStrike(boss)"
                 (click)="strike(boss, $event)"
               >

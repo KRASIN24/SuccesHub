@@ -9,6 +9,8 @@ import { AchievementSlamComponent } from './shared/components/gamification/achie
 import { CacheEarnedToastComponent } from './shared/components/gamification/cache-earned-toast.component';
 import { BossDamageToastComponent } from './shared/components/gamification/boss-damage-toast.component';
 import { DevToolsHostComponent } from './shared/components/dev-tools/dev-tools-host.component';
+import { ProductTourOverlayComponent } from './shared/components/product-tour/product-tour-overlay.component';
+import { ProductTourService } from './shared/components/product-tour/product-tour.service';
 import { GamificationCelebrationService } from './core/services/gamification-celebration.service';
 import { LootPendingService } from './core/services/loot-pending.service';
 import { EquippedCosmeticsService } from './core/services/equipped-cosmetics.service';
@@ -28,6 +30,7 @@ import { DevToolsService } from './core/services/dev-tools.service';
     CacheEarnedToastComponent,
     BossDamageToastComponent,
     DevToolsHostComponent,
+    ProductTourOverlayComponent,
   ],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
@@ -42,15 +45,17 @@ export class AppComponent implements OnInit {
   private readonly lootPending = inject(LootPendingService);
   private readonly cosmetics = inject(EquippedCosmeticsService);
   private readonly devTools = inject(DevToolsService);
+  private readonly productTour = inject(ProductTourService);
   readonly celebrations = inject(GamificationCelebrationService);
 
   readonly sidenavOpen = signal(this.isDesktop());
 
   constructor() {
+    this.productTour.registerSidenavOpener(() => this.sidenavOpen.set(true));
     this.router.events
       .pipe(filter((e) => e instanceof NavigationEnd))
       .subscribe(() => {
-        if (!this.isDesktop()) {
+        if (!this.isDesktop() && !this.productTour.active()) {
           this.sidenavOpen.set(false);
         }
       });

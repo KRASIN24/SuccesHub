@@ -18,6 +18,7 @@ import { ThemeToggleComponent } from '../../shared/components/theme-toggle/theme
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { TranslateService } from '../../core/i18n/translate.service';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
+import { ProductTourService } from '../../shared/components/product-tour/product-tour.service';
 
 type AccountDialog = 'email' | 'password' | 'delete' | null;
 
@@ -46,6 +47,7 @@ export class SettingsComponent implements OnInit {
   protected readonly localeService = inject(LocaleService);
   private readonly themeService = inject(ThemeService);
   private readonly i18n = inject(TranslateService);
+  private readonly productTour = inject(ProductTourService);
 
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
@@ -131,6 +133,10 @@ export class SettingsComponent implements OnInit {
       default:
         return null;
     }
+  }
+
+  startProductTour(): void {
+    void this.productTour.start({ force: true });
   }
 
   setDarkTheme(dark: boolean): void {

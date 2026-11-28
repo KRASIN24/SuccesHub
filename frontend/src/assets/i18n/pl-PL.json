@@ -34,14 +34,16 @@
       "CAMPAIGN_DEFEATED": "Kampania pokonana",
       "TASK_REMINDER": "Przypomnienie o zadaniu"
     },
-    "bossSlain": "{{name}} — Pokonany.",
+    "bossSlain": "{{name}} zakończona.",
     "streakLoot": "Zdobyto {{box}} za serię.",
     "lootAwaits": "{{box}} czeka — {{reason}}.",
     "reason": {
       "achievement": "za odblokowanie osiągnięcia",
       "weekly": "za tygodniowy cykl",
       "grant": "z nadania",
-      "progress": "za Twój postęp"
+      "progress": "za Twój postęp",
+      "campaign": "za pokonanie kampanii",
+      "welcome": "za Welcome Gift"
     }
   },
   "home": {
@@ -108,7 +110,7 @@
     "priority": "Priorytet",
     "noBossLink": "Bez powiązania z kampanią",
     "bossLink": "Powiązanie z kampanią",
-    "estXp": "Szac. +{{xp}} XP ({{remaining}} pozostało dziś)",
+    "estXp": "Szac. +{{xp}} XP · dziś możesz dostać +{{today}} ({{remaining}} zostało z dziennego limitu)",
     "save": "Zapisz",
     "cancel": "Anuluj",
     "delete": "Usuń",
@@ -254,7 +256,7 @@
     "labelTasksCompleted": "Ukończone zadania",
     "labelAchievements": "Osiągnięcia",
     "collection": "Kolekcja",
-    "collectionSub": "Wyposaż jeden tytuł i jedną ramkę",
+    "collectionSub": "Wyposaż jeden tytuł i jedną ramkę — kliknij ponownie, by zdjąć",
     "emptyInventory": "Pusto. Otwórz Skarbiec, aby odblokować tytuły i ramki.",
     "goToCache": "Idź do Skarbca",
     "titles": "Tytuły",
@@ -324,7 +326,10 @@
     "deleteHint": "Konto zostanie dezaktywowane na 30 dni. Postęp jest zachowany; potem dane są trwale usuwane. Zaloguj się w ciągu 30 dni i wybierz Reaktywuj, aby anulować. Wpisz DELETE, aby potwierdzić.",
     "typeDelete": "Wpisz DELETE",
     "deleteConfirmFailed": "Wpisz DELETE, aby potwierdzić.",
-    "deleteFailed": "Nie udało się usunąć konta."
+    "deleteFailed": "Nie udało się usunąć konta.",
+    "help": "Pomoc",
+    "tourReplay": "Uruchom samouczek",
+    "tourReplayDesc": "Ponownie przejdź przewodnik po codziennej pętli."
   },
   "loot": {
     "eyebrow": "Skarbiec",
@@ -394,6 +399,7 @@
     "achievementUnlocked": "Odblokowano: {{name}}!",
     "levelUp": "Awans rangi!",
     "levelN": "Ranga {{level}}",
+    "levelUpDismiss": "Dotknij gdziekolwiek, aby kontynuować",
     "bossDefeated": "{{name}} — Pokonany! +{{xp}} XP",
     "bossDamageExtra": " · {{delta}} obrażeń",
     "bossHit": "{{name}}: +{{delta}} zbuforowane · {{pct}}% HP pozostało",
@@ -411,6 +417,7 @@
   "rewards": {
     "TITLE_VETERAN": "Weteran",
     "TITLE_INITIATED": "Zainicjowany",
+    "TITLE_NEWBIE": "Newbie",
     "TITLE_SOVEREIGN_MIND": "Skupiony",
     "TITLE_APEX_OPERATOR": "Nieugięty",
     "TITLE_RELENTLESS": "Nieustępliwy",
@@ -418,6 +425,7 @@
     "FRAME_BRONZE_CIRCUIT": "Czułki owada",
     "FRAME_SILVER_SIGIL": "Uszy królika",
     "FRAME_GOLD_SOVEREIGN": "Królewska korona",
+    "FRAME_STARTER_CIRCUIT": "Obwód impulsowy",
     "STREAK_SHIELD": "Tarcza serii",
     "XP_BOOST": "Wzmocnienie XP",
     "DOUBLE_STRIKE": "Podwójne uderzenie",
@@ -487,5 +495,41 @@
   "profilePage": {
     "title": "Profil",
     "subtitle": "Ranga, seria i kolekcja."
+  },
+  "tour": {
+    "dialogLabel": "Samouczek produktu",
+    "stepOf": "Krok {{n}} z {{total}}",
+    "next": "Dalej",
+    "previous": "Wstecz",
+    "skip": "Pomiń",
+    "finish": "Gotowe",
+    "hintClickCheckbox": "Kliknij pulsujący checkbox przy Starter quest.",
+    "hintClickOpen": "Kliknij OTWÓRZ w Skarbcu, żeby zobaczyć animację.",
+    "hintClickStrike": "Kliknij Final Strike na Tour Training Dummy.",
+    "hintEquip": "Załóż tytuł lub ramkę z kolekcji.",
+    "welcomeTitle": "Witaj w SuccessHub",
+    "welcomeBody": "Krótki przewodnik po codziennej pętli. Możesz iść Dalej, Wstecz albo Pomiń.",
+    "navTitle": "Twoja mapa",
+    "navBody": "Pulpit, Zadania, Kampanie, Osiągnięcia, Skarbiec i Profil. Ustawienia są na dole paska.",
+    "progressTitle": "Poziom, XP, seria",
+    "progressBody": "Kończenie pracy daje XP i poziomy. Seria rośnie, gdy wracasz każdego dnia.",
+    "missionsTitle": "Zaplanuj dzień",
+    "missionsBody": "Tu lądują zadania zaplanowane na dziś. Pętla zaczyna się od zobowiązania.",
+    "tasksTitle": "Wykonaj zadanie startowe",
+    "tasksBody": "Jeśli nie miałeś kategorii, utworzyliśmy Starter. Zaznacz pulsujący checkbox przy Starter quest, żeby zdobyć XP i zbankować obrażenia na manekinie.",
+    "campaignsTitle": "Final Strike na manekinie",
+    "campaignsBody": "Starter zbankował obrażenia. Uderz Final Strike w Tour Training Dummy, żeby dostać jednorazowy Welcome Gift.",
+    "vaultTitle": "Otwórz Welcome Gift",
+    "vaultBody": "Welcome Gift jest gotowy. Kliknij OTWÓRZ, by go odebrać.",
+    "profileTitle": "Załóż swój postęp",
+    "profileBody": "Załóż tytuł Newbie lub ramkę Czułki owada z Welcome Gift.",
+    "calendarTitle": "Kalendarz serii",
+    "calendarBody": "Kalendarz pokazuje regularność dzień po dniu.",
+    "shieldsTitle": "Tarcze i boosty",
+    "shieldsBody": "Karty narzędzi są obok kalendarza. Żeton surge z Welcome Gift pojawia się tu — bankuj tarcze lub zużywaj boosty, gdy trzeba.",
+    "sealTitle": "Zamknij dzień",
+    "sealBody": "Gdy dzień się kwalifikuje, zamknij go tutaj, żeby domknąć codzienny cykl.",
+    "doneTitle": "Jesteś gotowy",
+    "doneBody": "To cała pętla. Uruchom przewodnik ponownie w Ustawieniach — nagrody są jednorazowe, więc nie da się tu farmić XP ani duplikować kosmetyków."
   }
 }
