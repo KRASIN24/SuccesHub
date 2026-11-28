@@ -36,6 +36,12 @@ export class GamificationCelebrationService {
   /** Bumped when goals should soft-refresh after boss damage. */
   readonly goalsRefreshTick = signal(0);
 
+  /** Plays rank-up SFX + overlay without changing server XP (DEV preview). */
+  previewLevelUp(level: number): void {
+    this.audio.playLevelUp();
+    this.levelUpTrigger.set({ level, tick: ++this.sequence });
+  }
+
   handleTaskCompletion(completion: TaskCompletion): void {
     if (completion.updatedProfile) {
       this.profileService.applyProfile(completion.updatedProfile);
@@ -111,10 +117,9 @@ export class GamificationCelebrationService {
     }
 
     if (reward.leveledUp) {
-      setTimeout(() => {
-        this.audio.playLevelUp();
-        this.levelUpTrigger.set({ level: reward.newLevel, tick: ++this.sequence });
-      }, 400);
+      // Same click stack as XP / chest — keeps AudioContext unlocked.
+      this.audio.playLevelUp();
+      this.levelUpTrigger.set({ level: reward.newLevel, tick: ++this.sequence });
     }
 
     if (reward.bossDamage) {
