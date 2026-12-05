@@ -7,9 +7,11 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.security.oauth2.client.web.AuthorizationRequestRepository;
 import org.springframework.security.oauth2.core.endpoint.OAuth2AuthorizationRequest;
+import org.springframework.core.serializer.DefaultDeserializer;
+import org.springframework.core.serializer.DefaultSerializer;
 import org.springframework.util.Assert;
-import org.springframework.util.SerializationUtils;
 
+import java.io.IOException;
 import java.time.Duration;
 import java.util.Base64;
 
@@ -96,16 +98,20 @@ public final class CookieOAuth2AuthorizationRequestRepository
     }
 
     private static String serialize(OAuth2AuthorizationRequest authorizationRequest) {
-        byte[] bytes = SerializationUtils.serialize(authorizationRequest);
-        return Base64.getUrlEncoder().encodeToString(bytes);
+        try {
+            byte[] bytes = new DefaultSerializer().serializeToByteArray(authorizationRequest);
+            return Base64.getUrlEncoder().encodeToString(bytes);
+        } catch (IOException ex) {
+            throw new IllegalStateException("Failed to serialize OAuth2AuthorizationRequest", ex);
+        }
     }
 
     private static OAuth2AuthorizationRequest deserialize(String value) {
         try {
             byte[] bytes = Base64.getUrlDecoder().decode(value);
-            Object object = SerializationUtils.deserialize(bytes);
+            Object object = new DefaultDeserializer().deserializeFromByteArray(bytes);
             return object instanceof OAuth2AuthorizationRequest request ? request : null;
-        } catch (RuntimeException ex) {
+        } catch (IOException | RuntimeException ex) {
             return null;
         }
     }

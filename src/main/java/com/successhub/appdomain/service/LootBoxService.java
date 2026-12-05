@@ -5,7 +5,6 @@ import com.successhub.appdomain.dto.gamification.BoxTypeDto;
 import com.successhub.appdomain.dto.gamification.InventoryItemDto;
 import com.successhub.appdomain.dto.gamification.LootBoxDto;
 import com.successhub.appdomain.enums.LootBoxType;
-import com.successhub.appdomain.entity.UserLootBox;
 import com.successhub.appdomain.entity.UserProfile;
 
 import java.time.LocalDate;

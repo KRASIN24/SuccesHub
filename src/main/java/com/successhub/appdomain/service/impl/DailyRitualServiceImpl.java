@@ -4,12 +4,10 @@ import com.successhub.appdomain.enums.TaskStatus;
 import com.successhub.appdomain.enums.LootBoxSource;
 import com.successhub.appdomain.enums.StreakTier;
 import com.successhub.appdomain.dto.AchievementDto;
-import com.successhub.appdomain.dto.TaskDto;
 import com.successhub.appdomain.dto.gamification.CloseDayResultDto;
 import com.successhub.appdomain.dto.gamification.DailyStatusDto;
 import com.successhub.appdomain.dto.gamification.ForecastDto;
 import com.successhub.appdomain.entity.Task;
-import com.successhub.appdomain.entity.UserLootBox;
 import com.successhub.appdomain.entity.UserProfile;
 import com.successhub.appdomain.repository.StreakDayOverrideRepository;
 import com.successhub.appdomain.repository.TaskRepository;
@@ -69,38 +67,14 @@ public class DailyRitualServiceImpl implements DailyRitualService {
 
         LocalDate today = timeUtil.today();
         LocalDate yesterday = today.minusDays(1);
-        LocalDate cursor = profile.getLastProcessedDay() == null ? yesterday : profile.getLastProcessedDay().plusDays(1);
+        LocalDate firstPending = profile.getLastProcessedDay() == null
+                ? yesterday
+                : profile.getLastProcessedDay().plusDays(1);
 
-        boolean alreadyClosed = cursor.isAfter(yesterday);
+        boolean alreadyClosed = firstPending.isAfter(yesterday);
         if (!alreadyClosed) {
-            while (!cursor.isAfter(yesterday)) {
-                boolean qualifying = isQualifyingDay(userId, cursor);
-                if (!qualifying && cursor.equals(yesterday) && isGraceActive(userId, today)) {
-                    qualifying = true;
-                }
-                streakService.applyDayOutcome(profile, cursor, qualifying);
-                UUID loot = lootBoxService.checkStreakMilestone(userId, profile.getCurrentStreak());
-                if (loot != null) {
-                    lootBoxes.add(loot);
-                }
-                if (cursor.getDayOfWeek() == DayOfWeek.SUNDAY) {
-                    UUID weekly = lootBoxService.checkWeeklyLoot(
-                            userId, profile, timeUtil.mondayOfWeek(cursor));
-                    if (weekly != null) {
-                        lootBoxes.add(weekly);
-                    }
-                }
-                profile.setLastProcessedDay(cursor);
-                cursor = cursor.plusDays(1);
-            }
-
-            long tasksToday = taskRepository.countCompletedInRange(
-                    userId, timeUtil.startOfDay(today), timeUtil.endOfDay(today));
-            List<AchievementDto> unlocked = achievementEvaluator.evaluateAndUnlock(userId, profile, tasksToday);
-            achievements.addAll(unlocked);
-            for (AchievementDto ignored : unlocked) {
-                lootBoxes.add(lootBoxService.grantLootBox(userId, LootBoxSource.ACHIEVEMENT));
-            }
+            processPendingDays(userId, profile, firstPending, today, lootBoxes);
+            achievements.addAll(unlockAchievements(userId, profile, today, lootBoxes));
         }
 
         if (acknowledgeCelebrate) {
@@ -115,6 +89,46 @@ public class DailyRitualServiceImpl implements DailyRitualService {
                 achievements,
                 lootBoxes,
                 alreadyClosed);
+    }
+
+    private void processPendingDays(
+            String userId, UserProfile profile, LocalDate firstPending, LocalDate today, List<UUID> lootBoxes) {
+        LocalDate yesterday = today.minusDays(1);
+        for (LocalDate day = firstPending; !day.isAfter(yesterday); day = day.plusDays(1)) {
+            processDay(userId, profile, day, today, lootBoxes);
+        }
+    }
+
+    private void processDay(
+            String userId, UserProfile profile, LocalDate day, LocalDate today, List<UUID> lootBoxes) {
+        boolean qualifying = isQualifyingDay(userId, day)
+                || (day.equals(today.minusDays(1)) && isGraceActive(userId, today));
+
+        streakService.applyDayOutcome(profile, day, qualifying);
+        addIfPresent(lootBoxes, lootBoxService.checkStreakMilestone(userId, profile.getCurrentStreak()));
+
+        if (day.getDayOfWeek() == DayOfWeek.SUNDAY) {
+            addIfPresent(lootBoxes,
+                    lootBoxService.checkWeeklyLoot(userId, profile, timeUtil.mondayOfWeek(day)));
+        }
+        profile.setLastProcessedDay(day);
+    }
+
+    private List<AchievementDto> unlockAchievements(
+            String userId, UserProfile profile, LocalDate today, List<UUID> lootBoxes) {
+        long tasksToday = taskRepository.countCompletedInRange(
+                userId, timeUtil.startOfDay(today), timeUtil.endOfDay(today));
+        List<AchievementDto> unlocked = achievementEvaluator.evaluateAndUnlock(userId, profile, tasksToday);
+        for (int i = 0; i < unlocked.size(); i++) {
+            lootBoxes.add(lootBoxService.grantLootBox(userId, LootBoxSource.ACHIEVEMENT));
+        }
+        return unlocked;
+    }
+
+    private static void addIfPresent(List<UUID> target, UUID value) {
+        if (value != null) {
+            target.add(value);
+        }
     }
 
     @Override
@@ -133,7 +147,7 @@ public class DailyRitualServiceImpl implements DailyRitualService {
     @Override
     @Transactional
     public DailyStatusDto getDailyStatus(String userId) {
-        closePendingDays(userId);
+        closePendingDaysInternal(userId, false);
         UserProfile profile = userProfileService.requireProfile(userId);
         LocalDate today = timeUtil.today();
 
@@ -167,8 +181,7 @@ public class DailyRitualServiceImpl implements DailyRitualService {
     @Transactional(readOnly = true)
     public ForecastDto getForecast(String userId) {
         UserProfile profile = userProfileService.requireProfile(userId);
-        int streak = profile.getCurrentStreak();
-        int nextMilestone = streak < 7 ? 7 : streak < 30 ? 30 : streak < 100 ? 100 : 100;
+        int nextMilestone = nextMilestone(profile.getCurrentStreak());
         double nextRate = properties.streakMultiplierRate(nextMilestone);
         return new ForecastDto(
                 nextMilestone,
@@ -177,6 +190,16 @@ public class DailyRitualServiceImpl implements DailyRitualService {
                 properties.getWeeklyChallengeCount(),
                 profile.getStreakShields()
         );
+    }
+
+    private static int nextMilestone(int streak) {
+        if (streak < 7) {
+            return 7;
+        }
+        if (streak < 30) {
+            return 30;
+        }
+        return 100;
     }
 
     private boolean isQualifyingDay(String userId, LocalDate day) {

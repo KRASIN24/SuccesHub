@@ -1,10 +1,10 @@
 package com.successhub.appdomain.service.impl;
 
-import com.successhub.appdomain.enums.GoalStatus;
 import com.successhub.appdomain.dto.AchievementDto;
 import com.successhub.appdomain.entity.AchievementDefinition;
 import com.successhub.appdomain.entity.UserAchievement;
 import com.successhub.appdomain.entity.UserProfile;
+import com.successhub.appdomain.enums.GoalStatus;
 import com.successhub.appdomain.repository.AchievementDefinitionRepository;
 import com.successhub.appdomain.repository.GoalRepository;
 import com.successhub.appdomain.event.GameNotificationEvent;
@@ -41,32 +41,34 @@ public class AchievementEvaluatorImpl implements AchievementEvaluator {
                 .map(ua -> ua.getAchievement().getId())
                 .collect(Collectors.toSet());
 
-        long completedGoals = goalRepository.countByUserIdAndStatus(userId, com.successhub.appdomain.enums.GoalStatus.COMPLETED);
+        long completedGoals = goalRepository.countByUserIdAndStatus(userId, GoalStatus.COMPLETED);
         List<AchievementDto> newlyUnlocked = new ArrayList<>();
 
         for (AchievementDefinition def : definitionRepository.findAll()) {
-            if (unlocked.contains(def.getId())) {
-                continue;
+            if (!unlocked.contains(def.getId())
+                    && isEarned(def, profile, tasksCompletedToday, completedGoals)) {
+                newlyUnlocked.add(unlock(userId, def));
             }
-            if (!isEarned(def, profile, tasksCompletedToday, completedGoals)) {
-                continue;
-            }
-            UserAchievement ua = new UserAchievement();
-            ua.setUserId(userId);
-            ua.setAchievement(def);
-            ua.setUnlockedAt(Instant.now());
-            userAchievementRepository.save(ua);
-            AchievementDto dto = toDto(def, false, ua.getUnlockedAt());
-            newlyUnlocked.add(dto);
-            eventPublisher.publishEvent(new GameNotificationEvent(
-                    userId,
-                    NotificationType.ACHIEVEMENT_UNLOCKED,
-                    "Achievement unlocked",
-                    dto.label(),
-                    "/achievements",
-                    dto.id()));
         }
         return newlyUnlocked;
+    }
+
+    private AchievementDto unlock(String userId, AchievementDefinition def) {
+        UserAchievement ua = new UserAchievement();
+        ua.setUserId(userId);
+        ua.setAchievement(def);
+        ua.setUnlockedAt(Instant.now());
+        userAchievementRepository.save(ua);
+
+        AchievementDto dto = toDto(def, false, ua.getUnlockedAt());
+        eventPublisher.publishEvent(new GameNotificationEvent(
+                userId,
+                NotificationType.ACHIEVEMENT_UNLOCKED,
+                "Achievement unlocked",
+                dto.label(),
+                "/achievements",
+                dto.id()));
+        return dto;
     }
 
     private boolean isEarned(AchievementDefinition def, UserProfile profile, long tasksToday, long completedGoals) {

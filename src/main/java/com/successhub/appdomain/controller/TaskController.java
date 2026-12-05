@@ -3,7 +3,6 @@ package com.successhub.appdomain.controller;
 import com.successhub.appdomain.enums.TaskStatus;
 import com.successhub.appdomain.dto.TaskDto;
 import com.successhub.appdomain.dto.gamification.TaskCompletionDto;
-import com.successhub.appdomain.entity.Task;
 import com.successhub.appdomain.service.TaskService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;

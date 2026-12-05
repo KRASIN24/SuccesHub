@@ -1,6 +1,5 @@
 package com.successhub.coreinfra.auth;
 
-import com.successhub.coreinfra.auth.KeycloakProperties;
 import com.successhub.coreinfra.exception.base.AppException;
 import com.successhub.coreinfra.exception.domain.ValidationException;
 import lombok.RequiredArgsConstructor;

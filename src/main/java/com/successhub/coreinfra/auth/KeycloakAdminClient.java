@@ -1,6 +1,5 @@
 package com.successhub.coreinfra.auth;
 
-import com.successhub.coreinfra.auth.KeycloakProperties;
 import com.successhub.coreinfra.exception.base.AppException;
 import com.successhub.coreinfra.exception.domain.ValidationException;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +21,8 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class KeycloakAdminClient {
 
+    public static final String EMAIL = "email";
+    public static final String USERS_ID = "/users/{id}";
     private final KeycloakProperties properties;
     private final RestClient.Builder restClientBuilder;
 
@@ -33,7 +34,7 @@ public class KeycloakAdminClient {
      */
     public void updateEmail(String userId, String email) {
         Map<String, Object> user = getUser(userId);
-        user.put("email", email);
+        user.put(EMAIL, email);
         user.put("emailVerified", false);
         putUser(userId, user);
     }
@@ -63,7 +64,7 @@ public class KeycloakAdminClient {
     public void deleteUser(String userId) {
         try {
             adminClient().delete()
-                    .uri("/users/{id}", userId)
+                    .uri(USERS_ID, userId)
                     .retrieve()
                     .toBodilessEntity();
         } catch (RestClientResponseException ex) {
@@ -91,7 +92,7 @@ public class KeycloakAdminClient {
      * @return whether the email is taken
      */
     public boolean emailExists(String email) {
-        return !searchUsers("email", email).isEmpty();
+        return !searchUsers(EMAIL, email).isEmpty();
     }
 
     /**
@@ -107,7 +108,7 @@ public class KeycloakAdminClient {
         }
         try {
             Map<String, Object> user = getUser(userId);
-            Object email = user.get("email");
+            Object email = user.get(EMAIL);
             if (email instanceof String s && !s.isBlank()) {
                 return s.trim();
             }
@@ -148,7 +149,7 @@ public class KeycloakAdminClient {
     private Map<String, Object> getUser(String userId) {
         try {
             Map<String, Object> body = adminClient().get()
-                    .uri("/users/{id}", userId)
+                    .uri(USERS_ID, userId)
                     .retrieve()
                     .body(Map.class);
             if (body == null) {
@@ -163,7 +164,7 @@ public class KeycloakAdminClient {
     private void putUser(String userId, Map<String, Object> user) {
         try {
             adminClient().put()
-                    .uri("/users/{id}", userId)
+                    .uri(USERS_ID, userId)
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(user)
                     .retrieve()
