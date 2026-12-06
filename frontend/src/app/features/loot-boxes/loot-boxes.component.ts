@@ -217,7 +217,7 @@ export class LootBoxesComponent implements OnInit {
     return 'iron';
   });
 
-  get rewardTiers(): RewardTier[] {
+  readonly rewardTiers = computed<RewardTier[]>(() => {
     this.i18n.revision();
     return this.boxTypes().map((box, i) => {
       const template = TIER_TEMPLATES[Math.min(i, TIER_TEMPLATES.length - 1)];
@@ -229,7 +229,7 @@ export class LootBoxesComponent implements OnInit {
         ...template,
       };
     });
-  }
+  });
 
   boxLabel(box: BoxType): string {
     const key = `loot.boxes.${box.id}.name`;
@@ -368,9 +368,8 @@ export class LootBoxesComponent implements OnInit {
       });
     }
 
-    return entries
-      .sort((a, b) => b.pulledAt - a.pulledAt)
-      .slice(0, RECENT_HISTORY_MAX);
+    entries.sort((a, b) => b.pulledAt - a.pulledAt);
+    return entries.slice(0, RECENT_HISTORY_MAX);
   }
 
   private refreshHistory(): void {

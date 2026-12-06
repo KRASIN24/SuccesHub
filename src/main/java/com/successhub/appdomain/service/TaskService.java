@@ -3,7 +3,6 @@ package com.successhub.appdomain.service;
 import com.successhub.appdomain.enums.TaskStatus;
 import com.successhub.appdomain.dto.TaskDto;
 import com.successhub.appdomain.dto.gamification.TaskCompletionDto;
-import com.successhub.appdomain.entity.Task;
 
 import java.util.List;
 import java.util.UUID;

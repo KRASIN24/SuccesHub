@@ -11,7 +11,6 @@ import com.successhub.appdomain.repository.UserInventoryRepository;
 import com.successhub.appdomain.repository.UserLootBoxRepository;
 import com.successhub.appdomain.repository.UserProfileRepository;
 import com.successhub.appdomain.repository.XpEventRepository;
-import com.successhub.coreinfra.account.UserDataCleanupService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

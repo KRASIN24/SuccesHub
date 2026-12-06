@@ -1,31 +1,16 @@
 package com.successhub.appdomain.service.impl;
 
-import com.successhub.appdomain.enums.LootBoxSource;
-import com.successhub.appdomain.enums.LootBoxOpenStatus;
-import com.successhub.appdomain.enums.RewardType;
-import com.successhub.appdomain.enums.RewardRarity;
+import com.successhub.appdomain.config.GamificationProperties;
 import com.successhub.appdomain.dto.gamification.BoxTypeDto;
 import com.successhub.appdomain.dto.gamification.InventoryItemDto;
 import com.successhub.appdomain.dto.gamification.LootBoxDto;
 import com.successhub.appdomain.dto.gamification.RewardItemDto;
-import com.successhub.appdomain.entity.LootBoxContent;
-import com.successhub.appdomain.enums.LootBoxType;
-import com.successhub.appdomain.entity.RewardDefinition;
-import com.successhub.appdomain.entity.UserInventory;
-import com.successhub.appdomain.entity.UserLootBox;
-import com.successhub.appdomain.entity.UserProfile;
-import com.successhub.appdomain.repository.LootBoxContentRepository;
-import com.successhub.appdomain.repository.RewardDefinitionRepository;
-import com.successhub.appdomain.repository.StreakDayOverrideRepository;
-import com.successhub.appdomain.repository.TaskRepository;
-import com.successhub.appdomain.repository.UserInventoryRepository;
+import com.successhub.appdomain.entity.*;
+import com.successhub.appdomain.enums.*;
 import com.successhub.appdomain.event.GameNotificationEvent;
-import com.successhub.appdomain.enums.NotificationType;
-import com.successhub.appdomain.repository.UserLootBoxRepository;
-import com.successhub.appdomain.repository.UserProfileRepository;
+import com.successhub.appdomain.repository.*;
 import com.successhub.appdomain.service.LootBoxService;
 import com.successhub.appdomain.service.gamification.GamificationTimeUtil;
-import com.successhub.appdomain.config.GamificationProperties;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
@@ -35,12 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.EnumMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
 
 @Service
@@ -53,6 +33,9 @@ public class LootBoxServiceImpl implements LootBoxService {
     /** SURGE_TOKEN is the V1 flat-XP boost card (key XP_BOOST was removed in catalog reseed). */
     private static final List<String> WELCOME_GIFT_KEYS = List.of(
             "TITLE_NEWBIE", "FRAME_BRONZE_CIRCUIT", "SURGE_TOKEN");
+
+    private static final Set<RewardType> ONE_TIME_TYPES = EnumSet.of(RewardType.TITLE, RewardType.FRAME);
+    public static final int QUANTITY = 1;
 
     private final UserLootBoxRepository lootBoxRepository;
     private final LootBoxContentRepository contentRepository;
@@ -69,7 +52,7 @@ public class LootBoxServiceImpl implements LootBoxService {
     @Transactional
     public UUID grantLootBox(String userId, LootBoxSource source) {
         if (source == LootBoxSource.WELCOME_GIFT) {
-            return grantWelcomeGift(userId);
+            return doGrantWelcomeGift(userId);
         }
         return createBox(userId, source, defaultBoxType(source)).getId();
     }
@@ -77,6 +60,10 @@ public class LootBoxServiceImpl implements LootBoxService {
     @Override
     @Transactional
     public UUID grantWelcomeGift(String userId) {
+        return doGrantWelcomeGift(userId);
+    }
+
+    private UUID doGrantWelcomeGift(String userId) {
         UserProfile profile = profileRepository.findByKeycloakId(userId)
                 .orElseThrow(() -> new EntityNotFoundException("Profile not found"));
         if (profile.isWelcomeGiftClaimed()) {
@@ -130,13 +117,18 @@ public class LootBoxServiceImpl implements LootBoxService {
             }
         } else {
             Map<RewardRarity, List<RewardDefinition>> poolByRarity = poolsByRarity();
+            Set<UUID> owned = new HashSet<>(inventoryRepository.findOwnedRewardIdsByTypes(userId, ONE_TIME_TYPES));
+
             for (int slot = 0; slot < SLOTS_PER_BOX; slot++) {
-                RewardDefinition reward = roll(box.getBoxType(), poolByRarity);
+                RewardDefinition reward = roll(box.getBoxType(), withoutOwned(poolByRarity, owned));
+                if (isOneTime(reward)) {
+                    owned.add(reward.getId());                   // no repeats within the same box
+                }
                 LootBoxContent content = new LootBoxContent();
                 content.setLootBox(box);
                 content.setRewardDefinition(reward);
                 contentRepository.save(content);
-                addToInventory(userId, reward);
+                addToInventory(userId, reward, QUANTITY);
                 rolled.add(toRewardItem(reward));
             }
         }
@@ -158,7 +150,7 @@ public class LootBoxServiceImpl implements LootBoxService {
     @Override
     @Transactional(readOnly = true)
     public List<LootBoxDto> getLootBoxHistory(String userId, int limit) {
-        int capped = Math.max(1, Math.min(limit, 10));
+        int capped = Math.clamp(limit, QUANTITY, 10);
         return lootBoxRepository
                 .findByUserIdAndStatusOrderByOpenedAtDesc(
                         userId, LootBoxOpenStatus.OPENED, PageRequest.of(0, capped))
@@ -293,15 +285,9 @@ public class LootBoxServiceImpl implements LootBoxService {
         };
     }
 
-    /** Cosmetics are unique; XP boost stacks once from the gift open. */
+    /** Cosmetics are unique (enforced in addToInventory); XP boost stacks once from the gift open. */
     private void addWelcomeRewardToInventory(String userId, RewardDefinition reward) {
-        RewardType type = reward.getType();
-        if (type == RewardType.TITLE || type == RewardType.FRAME) {
-            if (inventoryRepository.findByUserIdAndRewardDefinitionId(userId, reward.getId()).isPresent()) {
-                return;
-            }
-        }
-        addToInventory(userId, reward);
+        addToInventory(userId, reward, QUANTITY);
     }
 
     private Map<RewardRarity, List<RewardDefinition>> poolsByRarity() {
@@ -347,6 +333,10 @@ public class LootBoxServiceImpl implements LootBoxService {
         return RewardRarity.LEGENDARY;
     }
 
+    private static boolean isOneTime(RewardDefinition reward) {
+        return ONE_TIME_TYPES.contains(reward.getType());
+    }
+
     @Override
     @Transactional
     public InventoryItemDto grantInventoryItem(String userId, String rewardKey, int quantity) {
@@ -359,19 +349,22 @@ public class LootBoxServiceImpl implements LootBoxService {
         return new InventoryItemDto(stack.getId(), toRewardItem(reward), stack.getQuantity(), stack.isEquipped());
     }
 
-    private void addToInventory(String userId, RewardDefinition reward) {
-        addToInventory(userId, reward, 1);
-    }
-
     private UserInventory addToInventory(String userId, RewardDefinition reward, int quantity) {
-        UserInventory stack = inventoryRepository.findByUserIdAndRewardDefinitionId(userId, reward.getId())
-                .orElseGet(() -> {
-                    UserInventory inv = new UserInventory();
-                    inv.setUserId(userId);
-                    inv.setRewardDefinition(reward);
-                    return inv;
-                });
-        stack.setQuantity(stack.getQuantity() + quantity);
+        Optional<UserInventory> existing =
+                inventoryRepository.findByUserIdAndRewardDefinitionId(userId, reward.getId());
+
+        if (existing.isPresent() && isOneTime(reward)) {
+            return existing.get();                       // already owned, leave it at 1
+        }
+
+        UserInventory stack = existing.orElseGet(() -> {
+            UserInventory inv = new UserInventory();
+            inv.setUserId(userId);
+            inv.setRewardDefinition(reward);
+            return inv;
+        });
+        int newQuantity = isOneTime(reward) ? QUANTITY : stack.getQuantity() + quantity;
+        stack.setQuantity(newQuantity);
         return inventoryRepository.save(stack);
     }
 
@@ -383,5 +376,14 @@ public class LootBoxServiceImpl implements LootBoxService {
     private LootBoxDto toDto(UserLootBox box, List<RewardItemDto> contents) {
         return new LootBoxDto(box.getId(), box.getSource().name(), box.getBoxType().name(),
                 box.getStatus().name(), box.getCreatedAt(), box.getOpenedAt(), contents);
+    }
+
+    private static Map<RewardRarity, List<RewardDefinition>> withoutOwned(
+            Map<RewardRarity, List<RewardDefinition>> pools, Set<UUID> owned) {
+        Map<RewardRarity, List<RewardDefinition>> filtered = new EnumMap<>(RewardRarity.class);
+        pools.forEach((rarity, list) -> filtered.put(rarity, list.stream()
+                .filter(r -> !(isOneTime(r) && owned.contains(r.getId())))
+                .toList()));
+        return filtered;
     }
 }

@@ -1,11 +1,12 @@
 package com.successhub.appdomain.repository;
 
 import com.successhub.appdomain.entity.UserInventory;
+import com.successhub.appdomain.enums.RewardType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
 /**
  * User-owned inventory items from loot rewards.
@@ -36,4 +37,13 @@ public interface UserInventoryRepository extends JpaRepository<UserInventory, UU
      * @param userId Keycloak subject ID
      */
     void deleteByUserId(String userId);
+
+    @Query("""
+        select i.rewardDefinition.id
+        from UserInventory i
+        where i.userId = :userId
+          and i.rewardDefinition.type in :types
+        """)
+    Set<UUID> findOwnedRewardIdsByTypes(@Param("userId") String userId,
+                                        @Param("types") Collection<RewardType> types);
 }

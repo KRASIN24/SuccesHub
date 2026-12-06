@@ -6,8 +6,6 @@ import com.successhub.appdomain.config.GamificationProperties;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
-import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -52,8 +50,8 @@ public class XpCalculator {
     }
 
     public int applyDailyCap(int total, int dailyXpEarned) {
-        int remaining = properties.getDailyXpCap() - dailyXpEarned;
-        return Math.max(0, Math.min(total, remaining));
+        int remaining = Math.max(0, properties.getDailyXpCap() - dailyXpEarned);
+        return Math.clamp(total, 0, remaining);
     }
 
     public int previewTotal(int baseXp, int streakBonus, int firstTaskBonus, int challengeBonus, int dailyXpEarned) {

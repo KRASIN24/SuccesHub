@@ -29,7 +29,7 @@ public interface TaskRepository extends JpaRepository<Task, UUID> {
      * Returns tasks for a user filtered by workflow status.
      *
      * @param userId Keycloak subject ID of the task owner
-     * @param status task status to match ({@code TODO}, {@code IN_PROGRESS}, or {@code DONE})
+     * @param status task status to match (open/pending, {@link TaskStatus#IN_PROGRESS}, or {@link TaskStatus#DONE})
      * @return matching tasks ordered by {@code createdAt} descending
      */
     List<Task> findByUserIdAndStatusOrderByCreatedAtDesc(String userId, TaskStatus status);
@@ -131,10 +131,10 @@ public interface TaskRepository extends JpaRepository<Task, UUID> {
     List<Task> findStaleWeeklyChallenges(@Param("userId") String userId, @Param("monday") LocalDate monday);
 
     /**
-     * Returns TODO tasks eligible for weekly challenge assignment.
+     * Returns open (pending) tasks eligible for weekly challenge assignment.
      *
      * @param userId     Keycloak subject ID of the task owner
-     * @param status     task status (typically {@code TODO})
+     * @param status     task status (typically the open/pending enum value)
      * @param difficulty minimum difficulty threshold
      * @return eligible tasks ordered by {@code createdAt} descending
      */

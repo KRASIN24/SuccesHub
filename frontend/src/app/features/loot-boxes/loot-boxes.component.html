@@ -126,15 +126,22 @@
         </div>
 
         <div class="tiers__grid">
+          @for (tier of rewardTiers(); track $index; let i = $index) {
           <article
             class="tier-card"
-            *ngFor="let tier of rewardTiers; let i = index"
             [attr.data-tier-index]="i"
             [class.tier-card--selected]="i === selectedIndex()"
             [class.tier-card--pulse]="inspectPulseIndex() === i"
             [style.border-color]="tier.cardBorder"
-            (click)="select(i)"
           >
+            <button
+              type="button"
+              class="tier-card__select"
+              [attr.aria-pressed]="i === selectedIndex()"
+              [attr.aria-label]="tier.name"
+              [disabled]="phase() !== 'idle'"
+              (click)="select(i)"
+            ></button>
             <div class="tier-card__overlay" [style.background]="tier.cardOverlay"></div>
 
             @if (pendingCountAt(i) > 0) {
@@ -183,6 +190,7 @@
               <p class="tier-card__tier-label" [style.color]="tier.softAccent">{{ tier.tierLabel }}</p>
             </div>
           </article>
+          }
         </div>
       </section>
 

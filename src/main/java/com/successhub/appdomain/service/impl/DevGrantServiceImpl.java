@@ -18,7 +18,6 @@ import com.successhub.appdomain.entity.GoalCategorySubscription;
 import com.successhub.appdomain.entity.RewardDefinition;
 import com.successhub.appdomain.entity.Task;
 import com.successhub.appdomain.entity.TaskCategory;
-import com.successhub.appdomain.entity.UserLootBox;
 import com.successhub.appdomain.entity.UserProfile;
 import com.successhub.appdomain.repository.GoalCategorySubscriptionRepository;
 import com.successhub.appdomain.repository.GoalRepository;
@@ -144,13 +143,12 @@ public class DevGrantServiceImpl implements DevGrantService {
     public DevCampaignDto setCampaignState(String userId, UUID goalId, DevCampaignStateRequest request) {
         Goal goal = requireActiveGoal(userId, goalId);
         if (request.currentProgress() != null) {
-            double progress = Math.max(0.0, Math.min(goal.getTargetValue(), request.currentProgress()));
-            goal.setCurrentProgress(progress);
+            double maxProgress = Math.max(0.0, goal.getTargetValue());
+            goal.setCurrentProgress(Math.clamp(request.currentProgress(), 0.0, maxProgress));
         }
         if (request.pendingDamage() != null) {
-            double maxPending = goal.getAbsoluteHealthRemaining();
-            double pending = Math.max(0.0, Math.min(maxPending, request.pendingDamage()));
-            goal.setPendingDamage(pending);
+            double maxPending = Math.max(0.0, goal.getAbsoluteHealthRemaining());
+            goal.setPendingDamage(Math.clamp(request.pendingDamage(), 0.0, maxPending));
         }
         goalRepository.save(goal);
         return toCampaignDto(goal, userId);

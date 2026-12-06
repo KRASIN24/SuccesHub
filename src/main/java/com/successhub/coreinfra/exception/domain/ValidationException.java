@@ -17,13 +17,13 @@ public class ValidationException extends AppException {
 
     /** Single-message validation error */
     public ValidationException(String message) {
-        super(message, HttpStatus.UNPROCESSABLE_ENTITY, "VALIDATION_ERROR");
+        super(message, HttpStatus.UNPROCESSABLE_CONTENT, "VALIDATION_ERROR");
         this.fieldErrors = Map.of();
     }
 
     /** Multi-field validation error — pass a map of { "email": "already in use", ... } */
     public ValidationException(String message, Map<String, String> fieldErrors) {
-        super(message, HttpStatus.UNPROCESSABLE_ENTITY, "VALIDATION_ERROR");
+        super(message, HttpStatus.UNPROCESSABLE_CONTENT, "VALIDATION_ERROR");
         this.fieldErrors = fieldErrors;
     }
 

@@ -6,7 +6,6 @@ import com.successhub.appdomain.dto.gamification.BossDamageDto;
 import com.successhub.appdomain.dto.gamification.RewardEventDto;
 import com.successhub.appdomain.dto.gamification.XpBreakdownDto;
 import com.successhub.appdomain.entity.Task;
-import com.successhub.appdomain.entity.UserLootBox;
 import com.successhub.appdomain.entity.UserProfile;
 import com.successhub.appdomain.entity.XpEvent;
 import com.successhub.appdomain.repository.TaskRepository;
@@ -108,7 +107,7 @@ public class GamificationEngineImpl implements GamificationEngine {
         List<AchievementDto> unlocked = new ArrayList<>(achievementEvaluator.evaluateAndUnlock(userId, profile, tasksToday));
 
         UUID lootBoxId = null;
-        for (AchievementDto ignored : unlocked) {
+        for (int i = 0; i < unlocked.size(); i++) {
             lootBoxId = lootBoxService.grantLootBox(userId, LootBoxSource.ACHIEVEMENT);
         }
 
