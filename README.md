@@ -1,69 +1,80 @@
 # SuccessHub
 
-A full-stack **portfolio MVP** that turns everyday productivity into a daily game loop — without Snapchat-style FOMO.
-
-You schedule real work, complete it, and the system responds the way games do: XP, streaks, boss HP, achievements, and earn-only loot. Goals are fought as **bosses**; cosmetics and shields come from loot you earned, never from a store.
-
-> **Scope:** runnable local demo (Docker + Keycloak). This is intentionally **not** a production-hosted SaaS. Auth URLs, secrets, and Keycloak are local-dev posture.
+A full-stack **portfolio MVP** that turns everyday productivity into a daily game loop without FOMO.
+Schedule real work, complete it, and the system responds with XP, streaks, boss damage, achievements, and earn-only loot. Campaigns are fought as **bosses**; cosmetics and shields come from rewards you earn, not from a store.
 
 ---
 
 ## Why this project
 
-Most “gamified todo” demos stop at a points counter. SuccessHub is built to show a **closed ritual**:
+Most “gamified todo” demos stop at a points counter. SuccessHub is built around a complete daily loop:
 
-1. **Arrive** — dashboard shows level, streak, today’s missions  
-2. **Commit** — schedule tasks; live XP preview builds anticipation  
-3. **Execute** — complete work → XP, optional boss damage, celebrations  
-4. **Collect** — achievements / loot stay pending until you open them  
-5. **Seal** — optional “Seal the day” celebration; streak integrity does **not** depend on clicking it (lazy day-close on next visit)
+1. **Arrive** — the dashboard shows your level, streak, and today's focus.
+2. **Commit** — schedule tasks; the XP preview makes the value of planned work visible.
+3. **Execute** — complete work to earn XP, deal optional boss damage, and unlock rewards.
+4. **Collect** — achievements and loot remain pending until you claim or open them.
+5. **Close the Cycle** — finish the day with a deliberate closing moment.
 
-Design bias: *anticipation toward closure* (rings, boss bars), not *fear of missing a streak button*.
+The closing action is optional for streak integrity: the system settles streak state through lazy day-close on the next visit. The design aims for *anticipation toward closure*, not fear of missing a button.
 
 ---
 
 ## Demo
 
-Large, standalone clips — same README pattern as [ClipboardManager.ahk](https://github.com/KRASIN24/ClipboardManager.ahk) and [AssetCraft](https://github.com/KRASIN24/AssetCraft): one heading, one short script, one full-width GIF.
+Recorded from the running application. Each clip shows one product loop.
 
-Recording checklist & filenames: [README demo GIFs](https://app.notion.com/p/3e3b2614a9c081a39f96ee993b076a59). Prefer ~960px wide, muted, 8–20s. Broken images until the files exist mean “not recorded yet.”
+### First-login tutorial
 
-### Daily hit
+New accounts get a guided spotlight tour of the daily loop: complete a starter quest, defeat the training dummy in Campaigns, open the Welcome Gift in the Vault, equip a cosmetic, and seal the day. Skip it at any time, or replay it from **Settings → Start tutorial**.
 
-Complete a scheduled task on the dashboard → XP tick / daily progress moves.
+![First-login tutorial](docs/images/tutorial.gif)
 
-![Daily hit](docs/images/loop-daily-hit.gif)
+### The daily ritual
 
-### Boss damage
+Complete a scheduled task, watch XP and daily progress update, then close the Cycle.
 
-Complete a task linked to a goal → boss damage toast → Goals HP bar drops.
+![Daily ritual: task completion, XP progress, and Cycle closure](docs/images/loop-daily-ritual.gif)
 
-![Boss damage](docs/images/loop-boss-damage.gif)
+### Campaign progression
 
-### Loot → equip
+Complete a task linked to a campaign, see the damage feedback, then inspect the boss's reduced HP.
 
-Open a pending Celestial Cache → reveal → equip a TITLE or FRAME on Profile → navbar / hero updates.
+![Campaign progression: linked task completion and boss damage](docs/images/loop-boss-damage.gif)
 
-![Loot equip](docs/images/loop-loot-equip.gif)
+### The Vault and equipment
 
-### Seal the day
+Open an earned reward, reveal the item, and equip a title or frame on your Profile.
 
-After a qualifying day → click **Seal the day** → UI flips to **Day sealed**.
+![The Vault: open a reward and equip its cosmetic](docs/images/vault.gif)
 
-![Seal the day](docs/images/loop-seal-day.gif)
+### Achievement unlocked
+
+Complete the action that satisfies an achievement condition and see the unlock feedback.
+
+![Achievement unlocked](docs/images/loop-achievement-unlocked.gif)
+
+### Beyond the core loop
+
+**Settings** — edit your display name, switch language, toggle sound effects and other preferences, manage your account (email, password, 2FA), and replay the tutorial.
+
+![Settings](docs/images/settings.gif)
+
+**Dev panel** — a draggable dock for QA and demos: adjust streaks, summon loot caches, shift the virtual day, grant XP and items, and set up campaign scenarios. It only exists in the `dev` profile; with `prod` it renders nothing and its APIs return 403.
+
+![Dev panel](docs/images/dev-panel.gif)
 
 ---
 
 ## Architecture
 
-| Layer | Choice | Why it matters for a portfolio |
-|-------|--------|--------------------------------|
-| API | Java 21 · Spring Boot 3 · JPA · **Liquibase** | Versioned schema, not `ddl-auto` spaghetti |
-| Auth | **Keycloak** OIDC + Spring Security **BFF** | Tokens stay server-side; browser gets `HttpOnly` session + CSRF |
-| UI | Angular 18 (standalone) · Tailwind | Lazy routes, shared profile signals, celebration overlays |
-| DB | PostgreSQL 16 | Real persistence for streak days, loot, XP events |
+| **Layer** | **Choice** | **Why it matters for a portfolio** |
+| --------- | ---------- | ---------------------------------- |
+| API | Java 21 · Spring Boot 3 · JPA · **Liquibase** | Versioned schema and controlled database changes |
+| Auth | **Keycloak** OIDC + Spring Security **BFF** | Tokens stay server-side; the browser uses an `HttpOnly` session and CSRF protection |
+| UI | Angular 18 (standalone) · Tailwind | Lazy routes, shared profile signals, and celebration overlays |
+| DB | PostgreSQL 16 | Persistent streak days, loot, and XP events |
 | Infra | Docker Compose | Postgres + Keycloak + Adminer + Mailpit with one command |
-| CI | GitHub Actions on PRs to `master` | Backend tests + frontend build/test — no CD yet |
+| CI | GitHub Actions on PRs to `master` | Backend tests + frontend build/test; no CD yet |
 
 ```text
 ┌─────────────────────┐
@@ -81,47 +92,43 @@ After a qualifying day → click **Seal the day** → UI flips to **Day sealed**
 └─────────────────────┘
 ```
 
-**Auth model (important):** the SPA never holds access tokens in `localStorage`. Spring is the OAuth2 client; after login the browser only sees the session cookie. That is a deliberate BFF choice, not a missing JWT tutorial.
+**Auth model:** the SPA never holds access tokens in `localStorage`. Spring is the OAuth2 client; after login the browser only sees the session cookie. This is a deliberate BFF choice.
 
-### Engineering highlights (talking points)
+### Engineering highlights
 
-| Decision | Why |
-|----------|-----|
-| **BFF + session cookie** | Avoid SPA token storage; CSRF-aware cookie API matches browser apps |
-| **Keycloak** | Real IdP (OIDC) instead of a toy in-memory user store |
-| **Liquibase** | Schema history that survives wipe/rebuild; no `ddl-auto=update` drift |
-| **Modular monolith** | One deployable with clear packages — not microservices theater for a solo MVP |
-| **GamificationEngine** | Single orchestrator for XP / boss / achievements / loot on task complete |
-| **Lazy streak close** | Streak integrity on next dashboard load — not “remember to click Close” |
-| **Earn-only loot** | Variable reward without a real-money store |
-| **CI on PRs** | Backend tests + Angular build/test — quality gate before merge |
-
-Portfolio strategy (Notion): [SuccessHub hub](https://app.notion.com/p/SuccessHub-280b2614a9c080dba909f994fa874676).
+| **Decision** | **Why** |
+| ------------ | ------- |
+| **BFF + session cookie** | Avoids SPA token storage; the cookie-based API is CSRF-aware |
+| **Keycloak** | Real OIDC identity provider instead of an in-memory user store |
+| **Liquibase** | Versioned schema history; avoids `ddl-auto=update` drift |
+| **Modular monolith** | One deployable with clear package boundaries, without unnecessary microservices |
+| **GamificationEngine** | Central orchestrator for XP, boss damage, achievements, and loot on task completion |
+| **Lazy streak close** | Streak integrity is settled on the next dashboard load; it does not depend on clicking the daily close action |
+| **Earn-only loot** | Rewards come from gameplay milestones and achievements, not a real-money store |
+| **CI on PRs** | Backend tests and Angular build/test provide a quality gate before merge |
 
 ---
 
-## Product surface (MVP)
+## Product surface
 
-| Area | Route / entry | Behavior |
-|------|---------------|----------|
-| Dashboard | `/dashboard` | Daily ritual, missions, forecast, Seal the day |
-| Quest log | `/tasks` | Categories, XP preview, boss link, complete for rewards |
-| Campaigns | `/campaigns` | Campaigns as bosses; progress from linked task damage |
-| Achievements | `/achievements` | Merit unlocks from engine rules |
-| The Vault | `/vault` | Pending boxes → open → inventory |
-| Profile vault | `/profile` | Equip cosmetics; streak calendar; shields / utility cards |
-| Login | Keycloak | Seed user for local demo |
+| **Area** | **Route** | **What it covers** |
+| -------- | --------- | ------------------ |
+| Dashboard | `/dashboard` | Daily ritual, streak, XP, and today's focus |
+| Tasks | `/tasks` | Task management, scheduling, and XP preview |
+| Campaigns | `/goals` | Campaign goals, boss progression, and linked tasks |
+| Achievements | `/achievements` | Unlocks and milestones earned through gameplay |
+| The Vault | `/loot-boxes` | Earned rewards, opening, and inventory |
+| Profile | `/profile` | Titles, frames, streak calendar, and shield reserve |
+| Settings | `/settings` | Preferences and configuration |
 
-Task workflow details: [hierarchy, ordering, deletion, scheduling, and reminders](docs/task-board.md).
+### How rewards work
 
-### How rewards work (short)
+- Completing an XP-enabled task is processed by `GamificationEngine` (XP formula, daily cap, streak bonus, optional variable bonus, and weekly-challenge bonus).
+- Tasks linked to a campaign deal boss damage (`difficulty × bossDamageFactor`).
+- Streaks settle through lazy close on `GET /api/gamification/daily`; forgetting to close the Cycle manually does not break streak integrity.
+- Loot is earn-only (milestones, achievements, and weekly reset). Opening a reward adds items such as shields, boosts, titles, and frames to inventory.
 
-- Completing an XP-enabled task goes through `GamificationEngine` (formula, daily cap, streak bonus, optional variable bonus, weekly-challenge bonus).  
-- Linked tasks deal boss damage (`difficulty × bossDamageFactor`).  
-- Streaks settle via **lazy close** on `GET /api/gamification/daily` — forgetting “Seal the day” does not break integrity.  
-- Loot is **earn-only** (milestones, achievements, weekly reset). Opening rolls rewards into inventory (shields, boosts, titles, frames).
-
-Swagger (dev profile): http://localhost:8082/swagger-ui/index.html
+Swagger (dev profile): [http://localhost:8082/swagger-ui/index.html](http://localhost:8082/swagger-ui/index.html)
 
 ---
 
@@ -129,58 +136,33 @@ Swagger (dev profile): http://localhost:8082/swagger-ui/index.html
 
 **Prerequisites:** Docker Desktop · JDK 21 · Node.js 20+
 
-Secrets live in **gitignored** `docker/.env` (never commit them). Compose and Spring require them.
-
-```powershell
-# 0) Local secrets (once per machine / after rotation)
-cd docker
-Copy-Item .env.example .env
-# Edit docker/.env — replace every CHANGE_ME_* value with your own secrets
-cd ..
-
+```bash
 # 1) Infrastructure (Postgres + Keycloak + Adminer + Mailpit)
-#    realm-render writes keycloak-export/*-realm-realm.json from the template + .env
 cd docker
 docker compose up -d --wait
 cd ..
 
-# 2) Load the same secrets into this shell for host-run Spring
-Get-Content .\docker\.env | ForEach-Object {
-  if ($_ -match '^\s*#' -or $_ -notmatch '=') { return }
-  $k, $v = $_.Split('=', 2)
-  Set-Item -Path "Env:$($k.Trim())" -Value $v.Trim()
-}
-
-# 3) API — profile `dev`, http://localhost:8082
+# 2) API — profile `dev`, http://localhost:8082
 .\mvnw.cmd spring-boot:run
 
-# 4) UI — http://localhost:4200
+# 3) UI — http://localhost:4200
 cd frontend
 npm install
 npm start
 ```
 
-1. Open http://localhost:4200  
-2. Sign in with Keycloak seed user **`SEED_USER_USERNAME` / `SEED_USER_PASSWORD`** from your `docker/.env` (not the old hardcoded `testpass`)  
-3. You land on the dashboard after OAuth redirect  
+1. Open [http://localhost:4200](http://localhost:4200/).
+2. Sign in with Keycloak seed user **`SEED_USER_USERNAME` / `SEED_USER_PASSWORD`** from your `docker/.env`
+3. You land on the dashboard after the OAuth redirect.
 
-Keycloak imports the realm only when the DB is empty (`IGNORE_EXISTING`). After changing `SEED_USER_*`, OAuth secrets, or DB password in `docker/.env`, wipe and recreate once:
-
-```powershell
-cd docker
-docker compose down -v
-docker compose up -d --wait
-```
-
-| Service | Port / URL |
-|---------|------------|
-| Angular | http://localhost:4200 |
-| Spring Boot | http://localhost:8082 |
-| Swagger (`dev` only) | http://localhost:8082/swagger-ui/index.html |
-| Keycloak | http://localhost:8080 |
-| Adminer | http://localhost:8081 |
-| Mailpit (SMTP catcher UI) | http://localhost:8025 |
-| Mailpit SMTP | `localhost:1025` |
+| **Service** | **Port / URL** |
+| ----------- | -------------- |
+| Angular | [http://localhost:4200](http://localhost:4200/) |
+| Spring Boot | [http://localhost:8082](http://localhost:8082/) |
+| Swagger (`dev` only) | [http://localhost:8082/swagger-ui/index.html](http://localhost:8082/swagger-ui/index.html) |
+| Keycloak | [http://localhost:8080](http://localhost:8080/) |
+| Adminer | [http://localhost:8081](http://localhost:8081/) |
+| Mailpit (local SMTP catcher) | [http://localhost:8025](http://localhost:8025/) (SMTP on `localhost:1025`) |
 | Postgres | `localhost:5432` |
 
 **Mail (local):** Spring and Keycloak send to Mailpit (no real inbox). Open http://localhost:8025 to inspect branded HTML:
@@ -195,19 +177,19 @@ docker compose up -d --wait
 
 Dark shell + gold accent matches the login theme. Milestone mails reuse `GameNotificationEvent` (skip loot / task reminders) and respect Settings in-app vs email toggles; password-reset and welcome mails always send. Spring mails are enqueued into `successhub.mail_outbox` (PENDING → SENT / FAILED with retries); a scheduler delivers them so request threads never wait on SMTP. Inspect status in Adminer, e.g. `SELECT status, count(*) FROM successhub.mail_outbox GROUP BY 1`. If the realm already existed before Mailpit or the email theme, set Realm Settings → Email (host `mailpit`, port `1025`, from `noreply@successhub.local`, auth/SSL off) and Themes → Email theme = `successhub`, or re-import with `docker compose down -v`.
 
-### IntelliJ (preferred day-to-day)
+### IntelliJ
 
-Shared Run/Debug configs live in [`.run/`](.run/) (`Full Stack` on host, **Start Full Stack (Docker)**, infra start/stop, Spring `dev`/`prod`, Angular). Deeper DX notes: [IntelliJ run configs](https://app.notion.com/p/383b2614a9c0817a9666dbf3c5d35d19) (Notion).
+Shared Run/Debug configurations live in [`.run/`](https://github.com/KRASIN24/SuccesHub/blob/master/.run): `Full Stack` (host), **Start Full Stack (Docker)**, infrastructure start/stop, Spring `dev`/`prod`, and Angular.
 
 ### Useful commands
 
-```powershell
-# Wipe Docker Postgres volume and re-apply Liquibase on next boot
+```bash
+# Wipe the Docker Postgres volume and re-apply Liquibase on next boot
 cd docker
 docker compose down -v
 docker compose up -d --wait
 
-# Same checks as CI
+# Run the same checks as CI
 .\mvnw.cmd test
 cd frontend
 npm ci
@@ -215,68 +197,51 @@ npm run build
 npm run test:ci
 ```
 
-Spring profiles: **`dev`** (default — Swagger on, loot dev grants on) · **`prod`** (quieter, no grants, Swagger off).
+Spring profiles: **`dev`** (default — Swagger on, loot dev grants on) · **`prod`** (quieter, no dev grants, Swagger off).
 
 ### Optional: everything in Docker
 
-Day-to-day stays “infra Docker + host JDK/Node” (above). To smoke-test packaged images instead:
+Day-to-day development uses Docker for infrastructure and host JDK/Node for the applications. To smoke-test the packaged images instead:
 
-```powershell
+```bash
 cd docker
 docker compose --profile app up -d --build
 ```
 
-Then open http://localhost:4200 (nginx SPA + proxied API). Do not run host `ng serve` / Spring and Compose `frontend` / `backend` at the same time (port clash).
+Then open [http://localhost:4200](http://localhost:4200/) (nginx SPA + proxied API). Do not run host `ng serve` / Spring and the Compose `frontend` / `backend` services at the same time; they will compete for ports.
 
-### Local secrets (`docker/.env`)
+### Non-local hosts (environment overrides)
 
-| Variable | Purpose |
-|----------|---------|
-| `POSTGRES_PASSWORD` / `SUCCESSHUB_DB_PASSWORD` | Postgres (must match each other for Compose) |
-| `KEYCLOAK_ADMIN` / `KEYCLOAK_ADMIN_PASSWORD` | Keycloak master console bootstrap |
-| `SUCCESSHUB_OAUTH_CLIENT_SECRET` | Confidential OAuth client (`successhub-backend`) |
-| `SUCCESSHUB_KEYCLOAK_ADMIN_CLIENT_SECRET` | Service-account client for admin API |
-| `SEED_USER_USERNAME` / `SEED_USER_PASSWORD` | Local demo user imported with the realm |
+No code edits are required — set `SUCCESSHUB_*` (and usually `SPRING_PROFILES_ACTIVE=prod`). Important variables:
 
-Tracked files only reference `${VAR}` (or a template). Generated realm JSON is gitignored. CI runs Gitleaks on PRs.
+| **Variable** | **Local default**                                  | **Purpose** |
+| ------------ |----------------------------------------------------| ----------- |
+| `SUCCESSHUB_FRONTEND_URL` | `http://localhost:4200/`                           | Post-login / logout SPA URL |
+| `SUCCESSHUB_CORS_ORIGINS` | `http://localhost:4200,…`                          | Allowed CORS origins |
+| `SUCCESSHUB_OAUTH_REDIRECT_URI` | `http://localhost:4200/login/oauth2/code/keycloak` | Must match the Keycloak client |
+| `SUCCESSHUB_OAUTH_CLIENT_SECRET` | `changeme`                                         | Replace outside the local demo |
+| `SUCCESSHUB_DB_*` | localhost Postgres                                 | JDBC URL / username / password |
+| `SUCCESSHUB_MAIL_HOST` | `localhost` (`mailpit` in Compose)                 | SMTP host |
+| `SUCCESSHUB_MAIL_PORT` | `1025`                                             | SMTP port |
+| `SUCCESSHUB_MAIL_USER` / `SUCCESSHUB_MAIL_PASSWORD` | empty                                              | SMTP credentials (real provider only) |
+| `SUCCESSHUB_MAIL_SMTP_AUTH` / `SUCCESSHUB_MAIL_STARTTLS` | `true`                                             | Set both to `true` for a real SMTP provider (usually port 587) |
 
-### Non-local hosts (env overrides)
+### Mail in local dev
 
-No code edits — set `SUCCESSHUB_*` (and usually `SPRING_PROFILES_ACTIVE=prod`). Important ones:
-
-| Variable | Notes |
-|----------|-------|
-| `SUCCESSHUB_FRONTEND_URL` | Post-login / logout SPA URL (local default `http://localhost:4200/`) |
-| `SUCCESSHUB_CORS_ORIGINS` | Allowed CORS origins |
-| `SUCCESSHUB_OAUTH_REDIRECT_URI` | Must match Keycloak client |
-| `SUCCESSHUB_OAUTH_CLIENT_SECRET` | **Required** — no weak default in `application.yaml` |
-| `SUCCESSHUB_KEYCLOAK_ADMIN_CLIENT_SECRET` | **Required** — admin service account |
-| `SUCCESSHUB_DB_PASSWORD` | **Required** — JDBC password |
-| `SUCCESSHUB_DB_URL` / `SUCCESSHUB_DB_USER` | JDBC URL / user |
-
-Full table + Keycloak checklist: [Auth env (W9)](https://app.notion.com/p/3e5b2614a9c081279dc8f754ef1a355e) · [Docker apps (W10)](https://app.notion.com/p/3e8b2614a9c08105adc0e6d135b0dc3c) (Notion).
-
----
-
-## What’s intentionally out of scope
-
-- Hosted public demo / CD pipeline (CI is PR-only: [`.github/workflows/ci.yml`](.github/workflows/ci.yml); notes in [GitHub Actions CI](https://app.notion.com/p/383b2614a9c081bfb59ffea5b0e7621a))  
-- Boss V2 (crusades, henchmen), email/push notifications, real-money store  
-- User timezone (day boundaries use **server TZ** in V1)
-
-Those live on the project’s Post-MVP backlog in Notion — not half-implemented here.
+Outgoing mail goes to Mailpit by default, so nothing is sent to real addresses. Open [http://localhost:8025](http://localhost:8025/) to read every message the app sends. To test a real provider, set the `SUCCESSHUB_MAIL_*` variables in `docker/.env` (Compose) or in your IntelliJ run configuration (host).
 
 ---
 
 ## Repo map
 
-| Path | Contents |
-|------|----------|
+| **Path** | **Contents** |
+| -------- | ------------ |
 | `src/main/java/...` | Spring Boot API, gamification domain, BFF security |
 | `src/main/resources/db/changelog/` | Liquibase migrations |
 | `frontend/` | Angular SPA |
-| `docker/` | Compose for Postgres / Keycloak / Adminer (+ optional `app` profile) |
+| `docker/` | Compose for Postgres / Keycloak / Adminer / Mailpit (+ optional `app` profile) |
 | `docs/` | Technical guides and README demo GIFs |
+| `docs/images/` | README demo GIFs |
 | `.run/` | IntelliJ shared run configurations |
 | `.github/workflows/` | PR CI |
 
