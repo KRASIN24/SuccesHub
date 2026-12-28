@@ -26,8 +26,10 @@ public interface LootBoxService {
     UUID grantLootBox(String userId, LootBoxSource source);
 
     /**
-     * Grants the one-time product-tour Welcome Gift (Newbie title, starter frame, XP Boost).
-     * Idempotent: returns {@code null} when already claimed.
+     * Grants the one-time product-tour Welcome Gift
+     * ({@code TITLE_NEWBIE}, {@code FRAME_BRONZE_CIRCUIT}, and {@code SURGE_TOKEN}).
+     * Returns {@code null} when a prior sequential call already marked the gift as claimed.
+     * Callers must serialize concurrent grants for the same user.
      *
      * @param userId Keycloak subject ID
      * @return created pending box ID, or {@code null} if already claimed

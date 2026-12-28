@@ -29,6 +29,8 @@ New accounts get a guided spotlight tour of the daily loop: complete a starter q
 
 ![First-login tutorial](docs/images/tutorial.gif)
 
+Developer guide: [tour lifecycle, step contract, Welcome Gift, and troubleshooting](docs/product-tour.md).
+
 ### The daily ritual
 
 Complete a scheduled task, watch XP and daily progress update, then close the Cycle.
